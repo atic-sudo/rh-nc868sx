@@ -1192,10 +1192,12 @@
   const DEMO_MENTOR = DEMO && /rol=mentor/.test(location.search);   // &rol=mentor → mentor gözüyle (kılavuz görüntüleri)
 
   // localStorage gizli pencerede / kapalıyken hata verebilir: sessizce geç
+  // 1 Ara: kayıt çalışmazsa (e-posta uygulamasının iç tarayıcısı) değer bu oturum için bellekte tutulur → koç linki kod ekranına düşmez
+  const bellek = {};
   const depo = {
-    al: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-    yaz: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    sil: function (k) { try { localStorage.removeItem(k); } catch (e) {} },
+    al: function (k) { try { const v = localStorage.getItem(k); if (v != null) return v; } catch (e) {} return k in bellek ? bellek[k] : null; },
+    yaz: function (k, v) { bellek[k] = String(v); try { localStorage.setItem(k, v); } catch (e) {} },
+    sil: function (k) { delete bellek[k]; try { localStorage.removeItem(k); } catch (e) {} },
   };
   const $ = function (id) { return document.getElementById(id); };
 
@@ -2085,6 +2087,7 @@
 
   const HATALAR = {
     kod: 'Erişim kodu geçersiz. Rehberinizden güncel kodu isteyin.',
+    gecici: 'Sunucuya şu an ulaşılamadı. Biraz sonra yeniden deneyin.',
     kilit: 'Çok fazla yanlış deneme oldu; güvenlik için uygulama 30 dakika kilitlendi. Sonra tekrar deneyin.',
     kurulum: 'Sistem şu an erişime kapalı (bakım). Rehberinize ya da sistem sorumlusuna haber verin.',
     grup: 'Grup bulunamadı.',
@@ -2366,19 +2369,33 @@
       const s = await veriCek(grup, kod);
       if (no !== yenileNo || grup !== (depo.al('grup') || '')) return;   // bu arada başka gruba geçildi → bu cevap atılır
       if (!s.ok) {
+        if (['kod', 'kilit', 'kurulum'].indexOf(s.hata) < 0) {   // geçici sorun: kayıtlı kod SİLİNMEZ; bir kez kendiliğinden, sonra düğmeyle yeniden denenir
+          if (!yenileTekrar) { yenileTekrar = 1; setTimeout(yenile, 1500); return; }
+          tekrarDene('Sunucuya şu an ulaşılamadı. Kodunuz kayıtlı; yeniden deneyin.');
+          return;
+        }
         depo.sil('kod'); depo.sil('kisi');
         $('kurulumHata').textContent = HATALAR[s.hata] || 'Bir sorun oluştu.';
         goster('kurulum');
         return;
       }
+      yenileTekrar = 0;
       kaydet(s);
       if (!s.v) { kocModu(); return; }
       ciz(s.v);
       onceYukle();
     } catch (e) {
       if (onceki) $('altBilgi').textContent = 'Bağlantı yok · son kayıtlı bilgi gösteriliyor';
-      else $('icerik').textContent = 'Bağlantı kurulamadı. İnternetinizi kontrol edip tekrar açın.';
+      else tekrarDene('Bağlantı kurulamadı. İnternetinizi kontrol edin.');
     }
+  }
+  let yenileTekrar = 0;
+  function tekrarDene(metin) {
+    yenileTekrar = 0;
+    const b = el('button', { sinif: 'kucuk sicak', type: 'button', metin: 'Tekrar dene' });
+    b.onclick = function () { $('icerik').innerHTML = '<div class="yukleniyor"></div>'; yenile(); };
+    const y = el('p', { sinif: 'not', metin: metin }); y.style.margin = '22px 0 12px';
+    $('icerik').replaceChildren(y, b);
   }
 
   $('kurulumFormu').addEventListener('submit', async function (ev) {
@@ -5739,8 +5756,13 @@
       if (s && !s.ok && ['kod', 'kilit', 'kurulum'].indexOf(s.hata) >= 0 && kisiRolu() === 'koc') {
         depo.sil('kod'); depo.sil('kisi'); $('kurulumHata').textContent = HATALAR[s.hata] || ''; goster('kurulum'); return;
       }
+      if (s && !s.ok && s.hata === 'gecici') throw new Error('gecici');   // kod silinmez, 'Tekrar dene' çıkar
       dersSonuc(s, true);
-    } catch (e) { $('derslerIcerik').textContent = 'Bağlantı kurulamadı. Tekrar deneyin.'; }
+    } catch (e) {
+      const b = el('button', { sinif: 'kucuk sicak', type: 'button', metin: 'Tekrar dene' });
+      b.onclick = function () { $('derslerIcerik').innerHTML = '<div class="yukleniyor"></div>'; dersYukle(); };
+      $('derslerIcerik').replaceChildren(el('p', { sinif: 'not', metin: 'Bağlantı kurulamadı. İnternetinizi kontrol edin.' }), b);
+    }
   }
   /** Yazma işlemleri POST ile (not / rapor URL'ye girmesin); sunucu güncel listeyi döner. Hata olursa form yerinde kalır. */
   async function dersGonder(g, dugme) {
