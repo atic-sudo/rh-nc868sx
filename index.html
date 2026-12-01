@@ -5694,7 +5694,7 @@
     dersKoc: 'Koç bulunamadı ya da aktif değil (Koçlar sekmesi).', dersKocEposta: 'Koçun e-postası Koçlar sekmesinde eksik.',
     dersSecenek: 'Üç saat seçeneğinin hepsini eksiksiz girin (tarih, saat, süre, yer).', dersAyniSaat: 'Üç seçenek birbirinden farklı olmalı.', dersTarih: 'Saat en az 2 saat sonrası ve en geç 60 gün içinde olmalı.',
     ders22: 'Görüşme en geç 22:00\'de bitmeli.', dersCakisma: 'Bu saatte koçun başka bir görüşmesi var', dersDolu: 'Bu saat az önce doldu; başka bir saat seçin.',
-    dersIzin: 'Bu öğrenci için henüz veli izni yok; saati veli e-postadaki linkten seçmeli.', dersGecmis: 'Seçilen saat geçmiş; koçtan yeni saat isteyin.',
+    dersIzin: 'Bu öğrenci için henüz veli izni yok; saati veli e-postadaki linkten seçmeli.', dersGecmis: 'Seçilen saat geçmiş; koçtan yeni saat isteyin.', dersVekilErken: 'Vekil onay yalnız derse 24 saatten az kaldığında verilebilir.',
     dersTakvim: 'Takvim daveti oluşturulamadı; sistem sorumlusuna haber verin.', dersLinkBicim: 'Link https:// ile başlamalı.',
     dersErken: 'Rapor görüşme başladıktan sonra girilebilir.', dersRaporNot: 'Kısa bir not yazın (en az 10 karakter).',
     dersYuzde: 'Testte soru sayısını ve doğru sayısını birlikte girin; doğru, soru sayısından fazla olamaz.', dersKapali: 'Bu talep için seçim kapanmış.', link: 'Bu link artık geçerli değil.',
@@ -6148,6 +6148,14 @@
       const yeni = el('button', { sinif: 'kucuk', type: 'button', metin: 'Yeni saat iste' });
       yeni.onclick = function () { const n = prompt('Koça not (isteğe bağlı):', ''); if (n !== null) dersGonder({ islem: 'dersGeriSaat', id: t.id, not: n }, yeni); };
       dug.appendChild(yeni); dug.appendChild(onay);
+    }
+    if (t.durum === 'Veli onayı' && t.veliAtla) {   // ders 24 saatten yakın: Ders Koçu Rehberi ya da grubun rehberi vekil onay verebilir (yetkiyi sunucu belirler)
+      const atla = el('button', { sinif: 'kucuk sicak', type: 'button', metin: 'Veliyi atla · onayla' });
+      atla.onclick = function () {
+        if (confirm('Veli onayı beklenmeden ders planlansın mı?\n\nTakvim daveti herkese gider; veliye bilgi e-postası gönderilir.')) dersGonder({ islem: 'dersVeliAtla', id: t.id }, atla);
+      };
+      dug.appendChild(atla);
+      kart.appendChild(el('p', { sinif: 'not', metin: 'Ders 24 saatten yakın ve veli henüz onaylamadı. Veliye ulaşılamıyorsa vekil onay verebilirsiniz.' }));
     }
     if (t.durum === 'Saat seçimi' && t.link) {
       const p = el('button', { sinif: 'kucuk', type: 'button', metin: 'Linki paylaş' });
@@ -6747,7 +6755,7 @@
                     dersSaat: 'Saatler gönderildi: öğrenciye e-posta.', dersRapor: 'Rapor kaydedildi ve herkese gönderildi.', dersIptal: 'Talep iptal edildi.',
                     dersDavet: 'Kişisel link e-postayla gönderildi.', dersKocAday: 'Ders koçu adayı eklendi; Ders Koçu Rehberine bildirildi.', dersKocOnay: g.karar === 'evet' ? 'Artık aktif ders koçu.' : 'Aday listesinden çıkarıldı.', dersMentorSecim: 'Seçildi. Ders Koçu Rehberi onaylayınca takvim daveti gelecek.',
                     dersGeriSaat: 'Ders koçundan yeni saat istendi.', dersLink: 'Link kaydedildi; davet güncellendi.' }[g.islem];
-    const yeni = { dersAta: 'Saat önerisi', dersOnay: 'Planlandı', dersSaat: 'Saat seçimi', dersRapor: 'Tamamlandı', dersIptal: 'İptal', dersMentorSecim: 'Son onay', dersGeriSaat: 'Saat önerisi' }[g.islem];
+    const yeni = { dersAta: 'Saat önerisi', dersOnay: 'Planlandı', dersSaat: 'Saat seçimi', dersRapor: 'Tamamlandı', dersIptal: 'İptal', dersMentorSecim: 'Son onay', dersGeriSaat: 'Saat önerisi', dersVeliAtla: 'Planlandı' }[g.islem];
     if (t && yeni) { t.durum = yeni; t.saat = 0; t.bekleyen = ''; if (g.islem === 'dersRapor') t.rapor = g.not; }
     if (g.islem === 'dersTalep') demoDers.unshift({ id: 'D-0007', grup: 'E10', ogr: g.ogrenci, sinif: g.sinif, ders: g.ders, kurs: g.kurs, konu: g.konu, seviye: g.seviye, zaman: g.zaman, not: g.not, acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Koç ataması', kocNo: '', koc: '', secenekler: [], secilen: null, meet: '', izin: false, bekleyen: 'Ders Koçu Rehberi', saat: 0, acildi: '18 Eki', on: null, son: null, rapor: '' });
     s.talepler = DEMO_DERS().talepler;
