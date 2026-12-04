@@ -544,6 +544,8 @@
     .etiket-kucuk.talep { background: var(--rapor-zemin); color: var(--rapor-baslik); }
     .bilgi { background: var(--ana-zemin); border: 1px solid var(--ana-cizgi); color: var(--ana); border-radius: 14px; padding: 12px 14px;
              font-size: 14px; margin-bottom: 12px; }
+    .il-duyuru { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; cursor: pointer; margin: 0 0 14px; }
+    .il-duyuru svg { width: 22px; height: 22px; flex: none; } .il-duyuru > span { flex: 1; min-width: 0; display: grid; gap: 2px; } .il-duyuru > span span { font-size: 13px; opacity: .85; }
     .bilgi.uyari { background: var(--rapor-zemin); border-color: var(--rapor-cizgi); color: var(--rapor-baslik); }
     /* Kaydırmalı kart: ön yüz sola kayınca arkadaki işlem düğmesi görünür */
     .kaydir { position: relative; overflow: hidden; border-radius: 16px; margin-bottom: 8px; }
@@ -1750,6 +1752,31 @@
     yen.onclick = function () { yen.disabled = true; rehberYukle(v, true); };
     ic.appendChild(el('p', { sinif: 'not rp-saat' }, [document.createTextNode('Özet ' + (s.saat || '') + ' itibarıyla (birkaç dakikada bir tazelenir). '), yen]));
     sayacGuncelle(v);
+    ilGecen = false; ilerleyenDuyuru(v);
+  }
+  // Duyuru (4 Ara 2026): geçen ay okumada ilerleyenler — rehber/org panosunun üstünde, bir kez bakılınca kalkar (e-posta yok)
+  let ilGecen = false, ilDuyuruVeri = null;
+  function ilAnahtar() { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  async function ilerleyenDuyuru(v) {
+    const rol = kisiRolu(), ekip = depo.al('rehberEkip') || 'hepsi', a = ilAnahtar() + '|' + ekip;
+    if (['rehber', 'org'].indexOf(rol) < 0 || mentorGozu || depo.al('ilerleyenGordu') === ilAnahtar()) return;
+    if (!ilDuyuruVeri || ilDuyuruVeri.a !== a) {
+      ilDuyuruVeri = { a: a, sayi: 0, ayAd: '' };   // aynı oturumda bir kez sorulur
+      let s = null;
+      try { s = DEMO ? { ok: true, ilerleyenler: { gecenAy: { ayAd: 'Eylül', basamak: [{ ad: 'a' }, { ad: 'b' }, { ad: 'c' }], rozet: [{ ad: 'd' }, { ad: 'e' }, { ad: 'c' }], basladi: [{ ad: 'f' }, { ad: 'g' }], artis: [{ ad: 'a' }] } } }
+        : await islem('&islem=rehberPano&detay=sampiyon&ekip=' + encodeURIComponent(ekip)); } catch (e) { ilDuyuruVeri = null; return; }
+      const g = s && s.ok && s.ilerleyenler && s.ilerleyenler.gecenAy;
+      if (!g) return;
+      const kim = {};
+      ['basamak', 'rozet', 'basladi', 'artis'].forEach(function (t) { (g[t] || []).forEach(function (x) { kim[(x.grup || '') + '|' + x.ad] = true; }); });
+      ilDuyuruVeri.sayi = Object.keys(kim).length; ilDuyuruVeri.ayAd = g.ayAd;
+    }
+    const ic = $('icerik');
+    if (!ilDuyuruVeri.sayi || sonVeri !== v || mentorGozu || $('pano').hidden || $('ilDuyuru')) return;
+    const d = el('button', { sinif: 'bilgi il-duyuru', type: 'button', id: 'ilDuyuru' }, [ikon('madalya'),
+      el('span', {}, [el('b', { metin: ilDuyuruVeri.ayAd + ' ayında ' + ilDuyuruVeri.sayi + ' öğrenci okumada ilerledi' }), el('span', { metin: 'Basamak atlayanlar, yeni rozetler, okumaya başlayanlar' })]), ikon('sag')]);
+    d.onclick = function () { depo.yaz('ilerleyenGordu', ilAnahtar()); ilGecen = true; okumaFiltre = 'Şampiyonlar'; okumaTakipAc(); };
+    ic.prepend(d);
   }
   async function rehberYukle(v, yenileMi) {
     const ekip = depo.al('rehberEkip') || 'hepsi';
@@ -1838,7 +1865,12 @@
           gecenAy: { gruplar: [{ grup: 'E10', ilk5: [{ ad: 'Örnek Öğrenci 2', hafta: 4, sayfa: 150 }], ilerleyen: null }], sira: [{ grup: 'E10', oran: 70, duzenli: 7, toplam: 10 }] },
           rozetler: { E10: [{ ad: 'Örnek Öğrenci 1', rozetler: ['İlk kitap', '4 hafta üst üste'] }, { ad: 'Örnek Öğrenci 2', rozetler: ['500 sayfa'] }] },
           yolculuk: { E10: [{ ad: 'Örnek Öğrenci 2', sv: 3, puan: 24, seri: 5, rozetler: ['500 sayfa'] }, { ad: 'Örnek Öğrenci 1', sv: 2, puan: 12, seri: 4, rozetler: ['İlk kitap', '4 hafta üst üste'] },
-            { ad: 'Örnek Öğrenci 3', sv: 1, puan: 4, seri: 1, rozetler: [] }, { ad: 'Örnek Öğrenci 4', sv: 0, puan: 0, seri: 0, rozetler: [] }] } }
+            { ad: 'Örnek Öğrenci 3', sv: 1, puan: 4, seri: 1, rozetler: [] }, { ad: 'Örnek Öğrenci 4', sv: 0, puan: 0, seri: 0, rozetler: [] }] },
+          ilerleyenler: kisiRolu() === 'mentor' ? null : { buAy: { ayAd: 'Ekim', kesin: false, basamak: [], rozet: [], basladi: [], artis: [{ ad: 'Örnek Öğrenci 2', grup: 'E10', artis: 90 }] }, gecenAy: { ayAd: 'Eylül', kesin: true,
+            basamak: [{ ad: 'Örnek Öğrenci 2', grup: 'E10', once: 2, simdi: 3 }, { ad: 'Örnek Öğrenci 11', grup: 'K8', once: 0, simdi: 1 }, { ad: 'Örnek Öğrenci 7', grup: 'E7', once: 1, simdi: 2 }],
+            rozet: [{ ad: 'Örnek Öğrenci 1', grup: 'E10', rozet: 'İlk kitap' }, { ad: 'Örnek Öğrenci 12', grup: 'K12', rozet: '500 sayfa' }, { ad: 'Örnek Öğrenci 7', grup: 'E7', rozet: '4 hafta üst üste' }],
+            basladi: [{ ad: 'Örnek Öğrenci 9', grup: 'E9A', sayfa: 45 }, { ad: 'Örnek Öğrenci 14', grup: 'K6', sayfa: 30 }],
+            artis: [{ ad: 'Örnek Öğrenci 2', grup: 'E10', artis: 90 }, { ad: 'Örnek Öğrenci 12', grup: 'K12', artis: 75 }, { ad: 'Örnek Öğrenci 7', grup: 'E7', artis: 40 }] } } }
         : await islem('&islem=rehberPano&detay=sampiyon&ekip=' + encodeURIComponent(depo.al('rehberEkip') || 'hepsi') + (yenileMi ? '&yenile=1' : ''));
     } catch (e) { kap.textContent = 'Bağlantı kurulamadı. Tekrar deneyin.'; return; }
     if (!s || !s.ok) { kap.textContent = HATA_METNI[s && s.hata] || 'Şampiyonlar yüklenemedi.'; return; }
@@ -1869,6 +1901,26 @@
         kap.appendChild(d);
       });
     };
+    // İdare (rehber/org): ilerleyenler tek blokta — basamak atlayan, yeni rozet, okumaya başlayan, grubunun en çok ilerleyeni
+    const il = s.ilerleyenler && (s.gosterGecen || ilGecen ? s.ilerleyenler.gecenAy : s.ilerleyenler.buAy);
+    if (il && !s.mentor) {
+      const bolumler = [
+        ['Basamak atlayanlar', il.basamak || [], function (x) { return YOL_AD[x.once] + ' → ' + YOL_AD[x.simdi]; }, function (x) { return kusIkon(Math.min(6, +x.simdi || 0), 28); }],
+        ['Yeni rozet kazananlar', il.rozet || [], function (x) { return x.rozet; }],
+        ['Okumaya başlayanlar', il.basladi || [], function (x) { return 'önceki ay 0 → ' + x.sayfa + ' sf'; }],
+        ['Grubunun en çok ilerleyeni', il.artis || [], function (x) { return '+' + x.artis + ' sf'; }]
+      ].filter(function (b) { return b[1].length; });
+      kap.appendChild(el('div', { sinif: 'hs-baslik', metin: il.ayAd + ' · ilerleyenler' + (il.kesin ? '' : ' (devam ediyor)') }));
+      if (!bolumler.length) kap.appendChild(el('p', { sinif: 'bos', metin: 'Bu ay için henüz ilerleme kaydı yok.' }));
+      bolumler.forEach(function (b) {
+        const d = el('div', { sinif: 'gorev-kart sp-grup' }, [el('div', { sinif: 'gorev-metin', metin: b[0] + ' · ' + b[1].length })]);
+        b[1].forEach(function (x) {
+          d.appendChild(el('div', { sinif: 'sp-satir' }, [b[3] ? b[3](x) : null, el('span', { sinif: 'sp-ad' }, [el('span', { metin: x.ad }), el('span', { sinif: 'rp-cip sp-rozet', metin: x.grup })]),
+            el('span', { sinif: 'sp-deger', metin: b[2](x) })]));
+        });
+        kap.appendChild(d);
+      });
+    }
     if (s.gosterGecen && s.gecenAy) {
       kap.appendChild(el('div', { sinif: 'bilgi', metin: s.gecenAyAd + ' ayı kesinleşti: şampiyonları buluşmada açıklayabilirsiniz.' }));
       sira(s.gecenAyAd + ' · ayın okuyan grubu', s.gecenAy.sira);
