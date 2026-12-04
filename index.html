@@ -544,12 +544,13 @@
     .etiket-kucuk.talep { background: var(--rapor-zemin); color: var(--rapor-baslik); }
     .bilgi { background: var(--ana-zemin); border: 1px solid var(--ana-cizgi); color: var(--ana); border-radius: 14px; padding: 12px 14px;
              font-size: 14px; margin-bottom: 12px; }
-    .il-duyuru { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; cursor: pointer; margin: 0 0 14px; }
-    .il-duyuru svg { width: 22px; height: 22px; flex: none; } .il-duyuru > span { flex: 1; min-width: 0; display: grid; gap: 2px; } .il-duyuru > span span { font-size: 13px; opacity: .85; }
-    .mg-kart { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; } .mg-kart .okt-ust svg { width: 18px; height: 18px; color: var(--soluk); }
-    .mg-adim { width: 100%; background: none; border: 0; border-top: 1px solid var(--cizgi); text-align: left; font: inherit; color: inherit; min-height: 44px; } .gorev-metin + .mg-adim { border-top: 0; }
-    button.mg-adim { cursor: pointer; } button.mg-adim:disabled { opacity: .5; }
-    .mg-isaret { border: 1.5px solid var(--cizgi); background: transparent; } .mg-isaret.tamam { border-color: transparent; background: var(--rozet); color: var(--rozet-yazi); } .mg-isaret svg { width: 14px; height: 14px; }
+    .il-duyuru { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; margin: 0 0 16px; padding: 16px;
+      border-radius: 18px; background: var(--kart); border: 1px solid var(--cizgi); box-shadow: 0 6px 18px rgba(20,50,45,.07); }
+    .il-duyuru .dy-ust { font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--soluk); }
+    .dy-sira { display: flex; align-items: center; gap: 12px; } .dy-sira > svg { width: 20px; height: 20px; color: var(--soluk); flex: none; }
+    .dy-kuslar { display: flex; flex: none; } .dy-kuslar > * { margin-left: -12px; border-radius: 99px; box-shadow: 0 0 0 2.5px var(--kart); background: var(--kart); } .dy-kuslar > *:first-child { margin-left: 0; }
+    .dy-sayi { font-size: 34px; font-weight: 800; color: var(--ana); line-height: 1; } .dy-alt { flex: 1; min-width: 0; font-size: 13px; color: var(--soluk); line-height: 1.3; white-space: pre-line; }
+    .dy-cipler { display: flex; flex-wrap: wrap; gap: 6px; } .dy-cip { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--rozet); color: var(--rozet-yazi); }
     .bilgi.uyari { background: var(--rapor-zemin); border-color: var(--rapor-cizgi); color: var(--rapor-baslik); }
     /* Kaydırmalı kart: ön yüz sola kayınca arkadaki işlem düğmesi görünür */
     .kaydir { position: relative; overflow: hidden; border-radius: 16px; margin-bottom: 8px; }
@@ -1240,10 +1241,22 @@
     return s;
   }
 
+  /** Yazım (4 Ara 2026): kelime "mentör"; sunucudan / eski kayıtlardan "mentor…" gelen metin ekranda ince ünlüyle gösterilir (veri değişmez). */
+  const MTR_RX = /(^|[^A-Za-zçğıöşüÇĞİÖŞÜ@._\-=&#\/$])(?:(M)(ENTOR)([A-ZÇĞİÖŞÜ]*)|(M|m)(entor)([a-zçğıöşü]*))(?![A-Za-zçğıöşüÇĞİÖŞÜ@_\-=(])/g;
+  const MTR_EK = { a: 'e', 'ı': 'i', u: 'ü', A: 'E', I: 'İ', U: 'Ü' };
+  function mtr(t) {
+    if (typeof t !== 'string' || !/entor/i.test(t)) return t;
+    const ek = function (s) { return s.replace(/[aıuAIU]/g, function (c) { return MTR_EK[c]; }); };
+    return t.replace(MTR_RX, function (hepsi, on, M, E, EK, m, e, ekk) {
+      if (E) return on + 'MENTÖR' + ek(EK);
+      if (/^(ship|ing|ed$|s$)/.test(ekk)) return hepsi;
+      return on + m + 'entör' + ek(ekk);
+    });
+  }
   function el(etiket, ozellik, cocuklar) {
     const e = document.createElement(etiket);
     Object.keys(ozellik || {}).forEach(function (k) {
-      if (k === 'metin') e.textContent = ozellik[k];
+      if (k === 'metin') e.textContent = mtr(ozellik[k]);
       else if (k === 'sinif') e.className = ozellik[k];
       else e.setAttribute(k, ozellik[k]);
     });
@@ -1420,7 +1433,7 @@
     ic.appendChild(satir({ k: 'grubum', ikon: 'kisiler', baslik: 'Grubum', alt: 'Öğrenciler · Durum · Katılım', url: v.grubumUrl || '#', tikla: grubumAc }));
     if (kisiRolu() === 'mentor' || mentorGozu) ic.appendChild(satir({ k: 'sampiyon', ikon: 'madalya', baslik: 'Okuma şampiyonları', alt: 'Ayın ilk 5\'i · okuyan grup · rozetler', url: '#', tikla: sampiyonAc }));
     if (kisiRolu() === 'mentor' && !mentorGozu) ic.appendChild(satir({ k: 'gelisim', ikon: 'hedef' in IKON ? 'hedef' : 'onay', baslik: 'Gelişimim', alt: 'Yol haritam · odağım', url: '#', tikla: mentorGelisimAc }));
-    if (mentorGozu) ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevler', url: '#', alt: v.grup + ' mentorunun görevleri · salt okunur',
+    if (mentorGozu) ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevler', url: '#', alt: v.grup + ' mentörünün görevleri · salt okunur',
       tikla: function () { gorevlerAc({ grup: v.grup }); } }));   // 11 Kas: rehber grubun ekranında o grubun görevlerini görür
     else if (['rehber', 'org', 'test', 'akademik', 'mentor'].indexOf(kisiRolu()) >= 0)
       ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', url: '#', tikla: gorevlerAc,
@@ -1500,7 +1513,7 @@
     try { ad = String((JSON.parse(depo.al('kisi') || 'null') || {}).ad || '').split(/\s+/)[0]; } catch (e) {}
     if (DEMO) ad = DEMO_MENTOR ? 'Ahmet' : 'Örnek Rehber';
     $('selam').textContent = mentorGozu ? v.grup + ' · ' + v.ekip : ad ? 'Merhaba ' + ad : 'Merhaba';
-    $('tarih').textContent = (mentorGozu ? 'Mentor ekranı · ' : 'Bu hafta · ') + v.hafta.replace(/\s*–\s*/, '–');
+    $('tarih').textContent = (mentorGozu ? 'Mentör ekranı · ' : 'Bu hafta · ') + v.hafta.replace(/\s*–\s*/, '–');
   }
   function rozetKoy(k, n) {
     const a = document.querySelector('#icerik [data-k="' + k + '"] .ikon-kutu');
@@ -1577,14 +1590,14 @@
     return { ok: true, ekipler: ['E Lise'], secili: 'hepsi', saat: '15:40',
       bekleyen: { yatili: 1, misafir: 0, ders: 1, geciken: 1, raporEksik: ['E11'], raporGec: true, istekler: [{ satir: 9, grup: 'E10', tarih: '25 Eki', metin: 'Kamp için araç lazım' }],
         bayraklar: [{ satir: 4, grup: 'E12', ogr: 'Örnek Öğrenci', not: 'Üç haftadır sessiz, sohbete katılmıyor', tarih: '25 Eki', hafta: 3 }] },
-      toplanti: { baslik: 'E Lise mentor toplantısı', metin: 'Bugün · 18:30 · KM', bugun: true, secenek: 'm:E Lise' },
+      toplanti: { baslik: 'E Lise mentör toplantısı', metin: 'Bugün · 18:30 · KM', bugun: true, secenek: 'm:E Lise' },
       ekibim: [
-        { grup: 'E10', ekip: 'E Lise', mentor: 'Örnek Mentor', rapor: 'bu', katilim: '8/10', nasil: 'İyi', konu: 'Tam', raporTarih: '19 Eki', yatili: '7 Kas', gorev: 2, okuma: { sayfa: 140, biten: 1, okuyan: 6, toplam: 8 }, ders: 1 },
-        { grup: 'E11', ekip: 'E Lise', mentor: 'Örnek Mentor 2', rapor: 'yok', katilim: '', raporTarih: '', yatili: '14 Kas · onay bekliyor', gorev: 1, okuma: { sayfa: 0, biten: 0, okuyan: 1, toplam: 7 }, ders: 0 },
-        { grup: 'E12', ekip: 'E Lise', mentor: 'Örnek Mentor 3', rapor: 'gecen', katilim: '6/9', nasil: 'Zor', konu: 'Kısmen', raporTarih: '12 Eki', yatili: '', gorev: 0, okuma: { sayfa: 60, biten: 0, okuyan: 4, toplam: 6 }, ders: 2 }]
+        { grup: 'E10', ekip: 'E Lise', mentor: 'Örnek Mentör', rapor: 'bu', katilim: '8/10', nasil: 'İyi', konu: 'Tam', raporTarih: '19 Eki', yatili: '7 Kas', gorev: 2, okuma: { sayfa: 140, biten: 1, okuyan: 6, toplam: 8 }, ders: 1 },
+        { grup: 'E11', ekip: 'E Lise', mentor: 'Örnek Mentör 2', rapor: 'yok', katilim: '', raporTarih: '', yatili: '14 Kas · onay bekliyor', gorev: 1, okuma: { sayfa: 0, biten: 0, okuyan: 1, toplam: 7 }, ders: 0 },
+        { grup: 'E12', ekip: 'E Lise', mentor: 'Örnek Mentör 3', rapor: 'gecen', katilim: '6/9', nasil: 'Zor', konu: 'Kısmen', raporTarih: '12 Eki', yatili: '', gorev: 0, okuma: { sayfa: 60, biten: 0, okuyan: 4, toplam: 6 }, ders: 2 }]
         .concat(/rol=org/.test(location.search) ? [
-        { grup: 'K7', ekip: 'K Ortaokul', mentor: 'Örnek Mentor 4', rapor: 'bu', katilim: '7/8', nasil: 'İyi', konu: 'Tam', yatili: '', gorev: 1, okuma: { sayfa: 90, biten: 0, okuyan: 5, toplam: 8 }, ders: 0 },
-        { grup: 'K10', ekip: 'K Lise', mentor: 'Örnek Mentor 5', rapor: 'bu', katilim: '9/9', nasil: 'Orta', konu: 'Tam', yatili: '21 Kas', gorev: 0, okuma: { sayfa: 200, biten: 1, okuyan: 7, toplam: 9 }, ders: 1 }] : []),
+        { grup: 'K7', ekip: 'K Ortaokul', mentor: 'Örnek Mentör 4', rapor: 'bu', katilim: '7/8', nasil: 'İyi', konu: 'Tam', yatili: '', gorev: 1, okuma: { sayfa: 90, biten: 0, okuyan: 5, toplam: 8 }, ders: 0 },
+        { grup: 'K10', ekip: 'K Lise', mentor: 'Örnek Mentör 5', rapor: 'bu', katilim: '9/9', nasil: 'Orta', konu: 'Tam', yatili: '21 Kas', gorev: 0, okuma: { sayfa: 200, biten: 1, okuyan: 7, toplam: 9 }, ders: 1 }] : []),
       akademik: /rol=org/.test(location.search) ? { acik: 4, bekleyen: { 'Ders Koçu Rehberi': 2, 'Öğrenci': 1, 'Rapor (ders koçu)': 1 }, geciken: 1, buAy: 6, koc: 5, gorev: 3 } : null };
   }
   function rehberCiz(v, s) {
@@ -1702,7 +1715,7 @@
         g.okuma.okuyan * 2 < g.okuma.toplam ? 'uyari' : '');
       if (g.ders) cip(g.ders + ' ders desteği');
       const satirEl = el('button', { sinif: 'rp-grup', type: 'button' }, [
-        el('div', { sinif: 'rp-g-ust' }, [el('b', { metin: g.grup }), el('span', { metin: g.mentor || 'mentor yok' }), ikon('sag')]),
+        el('div', { sinif: 'rp-g-ust' }, [el('b', { metin: g.grup }), el('span', { metin: g.mentor || 'mentör yok' }), ikon('sag')]),
         el('div', { sinif: 'rp-cipler' }, cipler)]);
       satirEl.onclick = function () { mentorGozuAc(g.grup); };
       return satirEl;
@@ -1767,20 +1780,28 @@
     const rol = kisiRolu(), ekip = depo.al('rehberEkip') || 'hepsi', a = ilAnahtar() + '|' + ekip;
     if (['rehber', 'org'].indexOf(rol) < 0 || mentorGozu || depo.al('ilerleyenGordu') === ilAnahtar()) return;
     if (!ilDuyuruVeri || ilDuyuruVeri.a !== a) {
-      ilDuyuruVeri = { a: a, sayi: 0, ayAd: '' };   // aynı oturumda bir kez sorulur
+      ilDuyuruVeri = { a: a, sayi: 0, ayAd: '', basamak: 0, rozet: 0, basladi: 0, kuslar: [] };   // aynı oturumda bir kez sorulur
       let s = null;
-      try { s = DEMO ? { ok: true, ilerleyenler: { gecenAy: { ayAd: 'Eylül', basamak: [{ ad: 'a' }, { ad: 'b' }, { ad: 'c' }], rozet: [{ ad: 'd' }, { ad: 'e' }, { ad: 'c' }], basladi: [{ ad: 'f' }, { ad: 'g' }], artis: [{ ad: 'a' }] } } }
+      try { s = DEMO ? { ok: true, ilerleyenler: { gecenAy: { ayAd: 'Eylül', basamak: [{ ad: 'a', simdi: 1 }, { ad: 'b', simdi: 2 }, { ad: 'c', simdi: 3 }], rozet: [{ ad: 'd' }, { ad: 'e' }, { ad: 'c' }], basladi: [{ ad: 'f' }, { ad: 'g' }], artis: [{ ad: 'a' }] } } }
         : await islem('&islem=rehberPano&detay=sampiyon&ekip=' + encodeURIComponent(ekip)); } catch (e) { ilDuyuruVeri = null; return; }
       const g = s && s.ok && s.ilerleyenler && s.ilerleyenler.gecenAy;
       if (!g) return;
       const kim = {};
       ['basamak', 'rozet', 'basladi', 'artis'].forEach(function (t) { (g[t] || []).forEach(function (x) { kim[(x.grup || '') + '|' + x.ad] = true; }); });
       ilDuyuruVeri.sayi = Object.keys(kim).length; ilDuyuruVeri.ayAd = g.ayAd;
+      ilDuyuruVeri.basamak = (g.basamak || []).length; ilDuyuruVeri.rozet = (g.rozet || []).length; ilDuyuruVeri.basladi = (g.basladi || []).length;
+      ilDuyuruVeri.kuslar = (g.basamak || []).map(function (x) { return Math.min(6, +x.simdi || 0); }).filter(function (x, i, a) { return x > 0 && a.indexOf(x) === i; }).sort().slice(-3);
     }
     const ic = $('icerik');
     if (!ilDuyuruVeri.sayi || sonVeri !== v || mentorGozu || $('pano').hidden || $('ilDuyuru')) return;
-    const d = el('button', { sinif: 'bilgi il-duyuru', type: 'button', id: 'ilDuyuru' }, [ikon('madalya'),
-      el('span', {}, [el('b', { metin: ilDuyuruVeri.ayAd + ' ayında ' + ilDuyuruVeri.sayi + ' öğrenci okumada ilerledi' }), el('span', { metin: 'Basamak atlayanlar, yeni rozetler, okumaya başlayanlar' })]), ikon('sag')]);
+    const dv = ilDuyuruVeri, kuslar = dv.kuslar.length ? dv.kuslar : [1];
+    const cipler = [[dv.basamak, 'basamak atladı'], [dv.rozet, 'yeni rozet'], [dv.basladi, 'okumaya başladı']].filter(function (c) { return c[0]; })
+      .map(function (c) { return el('span', { sinif: 'dy-cip' }, [el('b', { metin: String(c[0]) }), document.createTextNode(' ' + c[1])]); });
+    const d = el('button', { sinif: 'il-duyuru', type: 'button', id: 'ilDuyuru' }, [
+      el('span', { sinif: 'dy-ust', metin: dv.ayAd + ' ayında okumada ilerleyenler' }),
+      el('span', { sinif: 'dy-sira' }, [el('span', { sinif: 'dy-kuslar' }, kuslar.map(function (k) { return kusIkon(k, 40); })), el('b', { sinif: 'dy-sayi', metin: String(dv.sayi) }),
+        el('span', { sinif: 'dy-alt', metin: 'öğrenci geçen ay\nbir adım ileri gitti' }), ikon('sag')]),
+      cipler.length ? el('span', { sinif: 'dy-cipler' }, cipler) : null]);
     d.onclick = function () { depo.yaz('ilerleyenGordu', ilAnahtar()); ilGecen = true; okumaFiltre = 'Şampiyonlar'; okumaTakipAc(); };
     ic.prepend(d);
   }
@@ -1851,7 +1872,7 @@
     if (okumaFiltre === 'Şampiyonlar') sampiyonYukle(liste, false); else ciz();
     const yen = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: 'Yenile' });
     yen.onclick = function () { yen.disabled = true; okumaTakipYukle(true); };
-    ic.appendChild(el('p', { sinif: 'not rp-saat' }, [document.createTextNode('Mentorların Grubum → "Okuma gir" kayıtlarından. ' + (s.saat || '') + ' itibarıyla. '), yen]));
+    ic.appendChild(el('p', { sinif: 'not rp-saat' }, [document.createTextNode('Mentörlerin Grubum → "Okuma gir" kayıtlarından. ' + (s.saat || '') + ' itibarıyla. '), yen]));
   }
   // ---------- Mentor gelişim dosyası (4 Ara 2026; MentorGelisim.gs) ----------
   // Rehber/org: Mentörlerim → mentor başına odak · yol haritası · notlar. Mentor: Gelişimim (yol haritası + odak; notları görmez).
@@ -1859,8 +1880,8 @@
   function mgTarih(t) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? (+m[3]) + ' ' + AYLAR_UZUN[+m[2] - 1] + (m[1] === String(new Date().getFullYear()) ? '' : ' ' + m[1]) : ''; }
   function DEMO_MG() {
     const yol = function (a, b, c) { return [
-      { bolum: 'Seminerler', adimlar: [{ ad: 'Mentor Yetiştirme Semineri 1', tamam: true, tarih: '2026-09-15', oto: true, durum: 'Geldi' }, { ad: 'Mentor Yetiştirme Semineri 2', tamam: a, tarih: '2026-10-13', oto: true, durum: a ? 'Geldi' : 'Mazeretli' },
-        { ad: 'Mentor Yetiştirme Semineri 3', tamam: false, tarih: '2026-12-14', oto: true, durum: 'Yaklaşan' }] },
+      { bolum: 'Seminerler', adimlar: [{ ad: 'Mentör Yetiştirme Semineri 1', tamam: true, tarih: '2026-09-15', oto: true, durum: 'Geldi' }, { ad: 'Mentör Yetiştirme Semineri 2', tamam: a, tarih: '2026-10-13', oto: true, durum: a ? 'Geldi' : 'Mazeretli' },
+        { ad: 'Mentör Yetiştirme Semineri 3', tamam: false, tarih: '2026-12-14', oto: true, durum: 'Yaklaşan' }] },
       { bolum: 'Okunacak kitaplar', adimlar: [{ ad: 'Günümüzde Gençliğin Problemlerine Doğru', tamam: true, tarih: '2026-11-03' }, { ad: 'İrşad Ekseni', tamam: b, tarih: b ? '2026-11-24' : '' }, { ad: 'Ölçü veya Yoldaki Işıklar', tamam: false, tarih: '' },
         { ad: 'Çağ ve Nesil 1', tamam: false, tarih: '' }, { ad: 'Ruhumuzun Heykelini Dikerken', tamam: false, tarih: '' }] },
       { bolum: 'Uygulama', adimlar: [{ ad: 'İlk sohbetini yaptı', tamam: true, tarih: '2026-10-12' }, { ad: 'Bir yatılıyı baştan sona yönetti', tamam: c, tarih: c ? '2026-11-22' : '' }, { ad: 'Veli görüşmesi yaptı', tamam: false, tarih: '' }] }]; };
@@ -2149,10 +2170,10 @@
     let s;
     try {
       s = DEMO ? { ok: true, haftalar: ['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26'], saat: '15:40', gruplar: [
-          { grup: 'E10', mentor: 'Örnek Mentor', h: { '2026-10-12': { tarih: '17 Eki', nasil: 'İyi', katilim: '8/10', gelmedi: ['Ali'], mazeretli: ['Ömer'], mazeretNot: 'Ömer – hasta', konu: 'Tam', konuAciklama: '', istek: '', dikkat: '', not: 'Sohbet çok iyi geçti.' },
+          { grup: 'E10', mentor: 'Örnek Mentör', h: { '2026-10-12': { tarih: '17 Eki', nasil: 'İyi', katilim: '8/10', gelmedi: ['Ali'], mazeretli: ['Ömer'], mazeretNot: 'Ömer – hasta', konu: 'Tam', konuAciklama: '', istek: '', dikkat: '', not: 'Sohbet çok iyi geçti.' },
                                                           '2026-10-19': { tarih: '24 Eki', nasil: 'Orta', katilim: '7/10', gelmedi: ['Ali', 'Yusuf'], mazeretli: ['Ömer'], mazeretNot: '', konu: 'Kısmen', konuAciklama: 'Zaman yetmedi, gelecek hafta tamamlanacak', istek: 'Kamp için araç lazım', dikkat: 'Yusuf – iki haftadır gelmiyor', not: '', id: 'd2', z: 3, gonderim: '28 Eki', gec: true } } },
-          { grup: 'E11', mentor: 'Örnek Mentor 2', h: { '2026-10-19': { tarih: '25 Eki', nasil: 'Zor', katilim: '5/8', gelmedi: ['Hasan', 'Kerem', 'Emre'], mazeretli: [], mazeretNot: '', konu: 'İşlenmedi', konuAciklama: 'Gezi vardı', istek: '', dikkat: '', not: '', id: 'd3', z: 2, gonderim: '25 Eki', gec: false } } },
-          { grup: 'E12', mentor: 'Örnek Mentor 3', h: {} }] }
+          { grup: 'E11', mentor: 'Örnek Mentör 2', h: { '2026-10-19': { tarih: '25 Eki', nasil: 'Zor', katilim: '5/8', gelmedi: ['Hasan', 'Kerem', 'Emre'], mazeretli: [], mazeretNot: '', konu: 'İşlenmedi', konuAciklama: 'Gezi vardı', istek: '', dikkat: '', not: '', id: 'd3', z: 2, gonderim: '25 Eki', gec: false } } },
+          { grup: 'E12', mentor: 'Örnek Mentör 3', h: {} }] }
         : await islem('&islem=rehberPano&detay=raporlar&ekip=' + encodeURIComponent(depo.al('rehberEkip') || 'hepsi'));
     } catch (e) { if (eski) eskiNotu(ic, 'Bağlantı yok · son kayıtlı raporlar gösteriliyor'); else ic.textContent = 'Bağlantı kurulamadı. Tekrar deneyin.'; return; }
     if (!s || !s.ok) { if (eski) eskiNotu(ic, HATA_METNI[s && s.hata] || 'Raporlar güncellenemedi.'); else ic.textContent = HATA_METNI[s && s.hata] || 'Raporlar yüklenemedi.'; return; }
@@ -2202,7 +2223,7 @@
       sat('Mazeretli:', r.mazeretli.join(', ') + (r.mazeretNot ? ' (' + r.mazeretNot + ')' : ''));
       sat('İstek:', r.istek, 'istek');
       sat('⚑', r.dikkat, 'dikkat');
-      sat('Mentorun notu:', r.not);
+      sat('Mentörün notu:', r.not);
       return k;
     };
     const ciz = function () {
@@ -2248,7 +2269,7 @@
     alan.textContent = '';
     let kisi = null;
     try { kisi = JSON.parse(depo.al('kisi') || 'null'); } catch (e) {}
-    if (DEMO) kisi = DEMO_MENTOR ? { ad: 'Örnek Mentor', rol: 'mentor', gruplar: ['E10'] } : { ad: 'Örnek Rehber', rol: 'rehber', gruplar: ['E10', 'E11', 'E12'] };
+    if (DEMO) kisi = DEMO_MENTOR ? { ad: 'Örnek Mentör', rol: 'mentor', gruplar: ['E10'] } : { ad: 'Örnek Rehber', rol: 'rehber', gruplar: ['E10', 'E11', 'E12'] };
     const gruplar = (kisi && kisi.gruplar) || [];
     if (mentorGozu) {   // 17 Kas: rehber bir grubun ekranında → standart gezinti: solda geri, başlıkta grup adı
       const geri = el('button', { sinif: 'geri', type: 'button', 'aria-label': 'Ekibime dön' }, [ikon('sol')]);
@@ -2797,7 +2818,7 @@
               Mehmet: { veli: { yakin: 'Baba', ad: true, eposta: true, tel: false, epostaIzin: true, waIzin: false }, fazla: 1 } } };
     if (DEMO && /islem=yatili$/.test(ek)) return { ok: true, grup: 'E10', gruplar: ['E10', 'E11', 'E12'], rehber: true, url: '#', slotlar: [
       { satir: 2, cuma: '2026-10-16', seans: 'Cuma 17:00 → Cmt 13:00', daire: 'Daire 5', grup: 'E10', durum: 'Onaylandı', sohbet: 'Örnek Konuk', hoca: '' },
-      { satir: 3, cuma: '2026-10-16', seans: 'Cuma 17:00 → Cmt 13:00', daire: 'Daire 6', grup: 'E11', durum: 'İptal talebi', sohbet: '', hoca: '', iptal: { kim: 'Örnek Mentor', sebep: 'Öğrencilerin çoğu sınav haftasında' } },
+      { satir: 3, cuma: '2026-10-16', seans: 'Cuma 17:00 → Cmt 13:00', daire: 'Daire 6', grup: 'E11', durum: 'İptal talebi', sohbet: '', hoca: '', iptal: { kim: 'Örnek Mentör', sebep: 'Öğrencilerin çoğu sınav haftasında' } },
       { satir: 4, cuma: '2026-10-16', seans: 'Cmt 17:00 → Paz 13:00', daire: 'Daire 5', grup: '', durum: '', sohbet: '', hoca: '' }] };
     if (DEMO && /islem=sayac/.test(ek)) return { ok: true, onay: 2, misafir: 0 };
     if (DEMO) return { ok: false, hata: 'demo' };
@@ -3051,7 +3072,7 @@
   function ekleFormu(s, iso, iptal, o) {   // o verilirse o etkinlik düzeltilir (19 Kas)
     const f = el('div', { sinif: 'ekle-form' });
     const tarihG = el('input', { type: 'date', 'aria-label': 'Tarih', value: iso });
-    const baslik = el('input', { type: 'text', placeholder: 'Başlık (ör. Mentor Yetiştirme Semineri 4)', maxlength: '80' });
+    const baslik = el('input', { type: 'text', placeholder: 'Başlık (ör. Mentör Yetiştirme Semineri 4)', maxlength: '80' });
     const saat = el('input', { type: 'time', 'aria-label': 'Saat (boş = tüm gün)' });
     const bitis = el('input', { type: 'date', 'aria-label': 'Bitiş günü (birden çok gün sürüyorsa)', min: iso });
     const tekrar = el('select', { 'aria-label': 'Tekrar' });
@@ -3129,7 +3150,7 @@
     const ozet = el('div', { sinif: 'ozet' });
     const ozetYaz = function () {
       const say = function (v) { return y.mentorlar.filter(function (a) { return durum[a] === v; }).length; };
-      ozet.textContent = say('Geldi') + ' geldi · ' + say('Gelmedi') + ' gelmedi · ' + say('Mazeretli') + ' mazeretli · ' + y.mentorlar.length + ' mentor';
+      ozet.textContent = say('Geldi') + ' geldi · ' + say('Gelmedi') + ' gelmedi · ' + say('Mazeretli') + ' mazeretli · ' + y.mentorlar.length + ' mentör';
     };
     const liste = el('div');
     const ciz = function () {
@@ -3141,7 +3162,7 @@
       });
     };
     const kutu = el('div', { sinif: 'soru', style: 'margin:6px 0 10px' }, [el('div', { sinif: 'soru-bas' }, [el('div', {}, [el('div', { sinif: 'b', metin: 'Yoklama' }), ozet])])]);
-    if (!y.mentorlar.length) kutu.appendChild(el('div', { sinif: 'a', metin: 'Bu etkinliğin kapsamında kodu tanımlı mentor yok.' }));
+    if (!y.mentorlar.length) kutu.appendChild(el('div', { sinif: 'a', metin: 'Bu etkinliğin kapsamında kodu tanımlı mentör yok.' }));
     if (s.ekleyebilir && y.mentorlar.length) {
       const tumu = el('button', { sinif: 'tumu', type: 'button' }, [ikon('ciftTik'), el('span', { metin: 'Tümü geldi' })]);
       tumu.onclick = function () { y.mentorlar.forEach(function (a) { durum[a] = 'Geldi'; }); ciz(); ozetYaz(); };
@@ -3252,17 +3273,17 @@
     return { ok: true, etiket: 'E Lise', abonelik: 'https://example.invalid/demo', ekleyebilir: !DEMO_MENTOR,
       turler: ['Ortak etkinlik', 'Mentor semineri', 'Kamp', 'Okul tatili', 'Akademik', 'Diğer'], kimler: ['Herkes', 'Mentorlar', 'Rehberler', 'E Ortaokul', 'E Lise', 'K', 'E6', 'E7', 'E8', 'E9A', 'E9B', 'E10', 'E11', 'E12', 'K6', 'K8', 'K9', 'K12'],
       olaylar: [
-      Object.assign(o('Mentor semineri', 'seminer', 'Mentor Yetiştirme Semineri 3', '2026-10-13T19:00', '2026-10-13T21:00', false, 'KM', true, '', 2), DEMO_MENTOR ? {} : { yoklama: 'yok' }),
+      Object.assign(o('Mentor semineri', 'seminer', 'Mentör Yetiştirme Semineri 3', '2026-10-13T19:00', '2026-10-13T21:00', false, 'KM', true, '', 2), DEMO_MENTOR ? {} : { yoklama: 'yok' }),
       o('Akademik', 'akademik', 'Deneme sınavı · 9. sınıflar', '2026-10-17T10:00', '2026-10-17T12:00', false, 'KM', false, '', 4),
       o('Akademik', 'akademik', 'Etüt', '2026-10-14T17:00', '2026-10-14T18:30', false, 'KM', false, '', 5),
       o('Toplantı', 'rehberlik', 'Rehberlik toplantısı', '2026-10-14T19:00', '2026-10-14T20:30', false),
-      o('Toplantı', 'mentor-top', 'E Ortaokul mentor toplantısı', '2026-10-16T19:00', '2026-10-16T20:30', false),
+      o('Toplantı', 'mentor-top', 'E Ortaokul mentör toplantısı', '2026-10-16T19:00', '2026-10-16T20:30', false),
       o('Günübirlik', 'e-gun', 'Günübirlik · E10', '2026-10-17T18:00', '2026-10-17T21:00', false, 'KM', false, 'İkram: Ahmet ailesi'),
       o('Günübirlik', 'k-gun', 'Günübirlik · K7', '2026-10-17T14:00', '2026-10-17T17:00', false, 'Evde'),
       o('Yatılı', 'k-yat', 'Yatılı · K9', '2026-10-17T17:00', '2026-10-18T13:00', false, 'Daire 3'),
       o('Ortak etkinlik', 'ortak', 'Aile pikniği', '2026-10-18T12:00', '2026-10-18T16:00', false, 'Fish Creek Park', false, '', 3),
       o('Doğum günü', 'dogum', '🎂 Yusuf (E10)', '2026-10-21', '2026-10-21', true),
-      o('Toplantı', 'mentor-top', 'E Lise mentor toplantısı', '2026-10-19T18:30', '2026-10-19T20:00', false),
+      o('Toplantı', 'mentor-top', 'E Lise mentör toplantısı', '2026-10-19T18:30', '2026-10-19T20:00', false),
       o('Yatılı', 'e-yat', 'Yatılı · E10', '2026-10-23T17:00', '2026-10-24T13:00', false, 'Daire 5'),
       o('Okul tatili', 'tatil', 'Kış tatili', '2026-12-21', '2027-01-03', true),
       o('Kamp', 'kamp', 'Kış kampı', '2026-12-26', '2026-12-29', true)] };
@@ -3840,16 +3861,16 @@
         kararlar: [{ tarih: '2026-10-21', tarihMetni: '21 Eki', karar: 'Veli toplantısı 15 Kasım\'da yapılacak' }] } };
     return demoGorev = { ok: true, defter: mentor ? '' : '#', bilgi: '',
       gorevler: [
-        { no: 'G-041', gorev: 'Kasım kampı kayıt listesini gönderin', sorumlu: 'Örnek Mentor', tarih: '2026-10-24', tarihMetni: '24 Eki', gecikti: false, yakin: true, durum: 'Açık', kaynak: 'Mentor toplantısı', ekip: 'E Lise', veren: 'Örnek Rehber' },
-        { no: 'G-037', gorev: 'Veli tanışma ziyaretlerini tamamlayın', sorumlu: 'Örnek Mentor', tarih: '2026-11-01', tarihMetni: '1 Kas', gecikti: false, yakin: false, durum: 'Açık', kaynak: 'Mentor toplantısı', ekip: 'E Lise', veren: 'Örnek Rehber' }],
-      kararlar: mentor ? [{ tarih: '2026-10-19', tarihMetni: '19 Eki', karar: 'Buluşmalarda telefonlar girişte toplanacak', toplanti: 'E Lise mentor toplantısı', veren: 'Örnek Rehber' }] : [],
-      notlar: mentor ? [] : [{ satir: 3, not: 'E11 mentoru buluşma saatini değiştirmek istiyor, velilerle konuşulacak', toplanti: 'E Lise mentor toplantısı', grup: 'E11', donustu: '', tarihMetni: '21 Eki' },
+        { no: 'G-041', gorev: 'Kasım kampı kayıt listesini gönderin', sorumlu: 'Örnek Mentör', tarih: '2026-10-24', tarihMetni: '24 Eki', gecikti: false, yakin: true, durum: 'Açık', kaynak: 'Mentör toplantısı', ekip: 'E Lise', veren: 'Örnek Rehber' },
+        { no: 'G-037', gorev: 'Veli tanışma ziyaretlerini tamamlayın', sorumlu: 'Örnek Mentör', tarih: '2026-11-01', tarihMetni: '1 Kas', gecikti: false, yakin: false, durum: 'Açık', kaynak: 'Mentör toplantısı', ekip: 'E Lise', veren: 'Örnek Rehber' }],
+      kararlar: mentor ? [{ tarih: '2026-10-19', tarihMetni: '19 Eki', karar: 'Buluşmalarda telefonlar girişte toplanacak', toplanti: 'E Lise mentör toplantısı', veren: 'Örnek Rehber' }] : [],
+      notlar: mentor ? [] : [{ satir: 3, not: 'E11 mentörü buluşma saatini değiştirmek istiyor, velilerle konuşulacak', toplanti: 'E Lise mentör toplantısı', grup: 'E11', donustu: '', tarihMetni: '21 Eki' },
                              { satir: 2, not: 'Kasım kampı için araç sayısını netleştir', toplanti: 'Rehberlik toplantısı', grup: '', donustu: '→ Görev · 21 Eki', tarihMetni: '21 Eki' }],
-      ekip: mentor ? [] : [{ anahtar: 'T-040', gorev: 'Kasım kampı kayıt listesini gönderin', tarihMetni: '24 Eki', kaynak: 'Mentor toplantısı', ekip: 'E Lise', veren: 'Örnek Rehber',
-        kisiler: [{ no: 'G-040', sorumlu: 'E10 mentoru', durum: 'Tamamlandı', tnot: 'Gönderildi' }, { no: 'G-041', sorumlu: 'E11 mentoru', durum: 'Açık' }, { no: 'G-042', sorumlu: 'E12 mentoru', durum: 'Açık' }],
+      ekip: mentor ? [] : [{ anahtar: 'T-040', gorev: 'Kasım kampı kayıt listesini gönderin', tarihMetni: '24 Eki', kaynak: 'Mentör toplantısı', ekip: 'E Lise', veren: 'Örnek Rehber',
+        kisiler: [{ no: 'G-040', sorumlu: 'E10 mentörü', durum: 'Tamamlandı', tnot: 'Gönderildi' }, { no: 'G-041', sorumlu: 'E11 mentörü', durum: 'Açık' }, { no: 'G-042', sorumlu: 'E12 mentörü', durum: 'Açık' }],
         tamam: 1, toplam: 3, acik: true, gecikti: false, yonet: true }],
-      secenekler: mentor ? [] : [{ id: 'm:E Lise', ad: 'E Lise mentor toplantısı', kaynak: 'Mentor toplantısı', ekip: 'E Lise',
-        kisiler: [{ id: 'a@x', ad: 'Örnek Mentor', alt: 'E10 mentoru' }, { id: 'b@x', ad: 'Örnek Mentor 2', alt: 'E11 mentoru' }], toplu: [{ id: 'grup:E Lise', ad: 'E Lise mentorları (hepsi)' }] },
+      secenekler: mentor ? [] : [{ id: 'm:E Lise', ad: 'E Lise mentör toplantısı', kaynak: 'Mentör toplantısı', ekip: 'E Lise',
+        kisiler: [{ id: 'a@x', ad: 'Örnek Mentör', alt: 'E10 mentörü' }, { id: 'b@x', ad: 'Örnek Mentör 2', alt: 'E11 mentörü' }], toplu: [{ id: 'grup:E Lise', ad: 'E Lise mentörleri (hepsi)' }] },
         { id: 'r', ad: 'Rehberlik toplantısı', kaynak: 'Rehberlik', ekip: '', kisiler: [{ id: 'c@x', ad: 'Örnek Rehber', alt: 'Rehber · E Lise' }], toplu: [] }],
       rehberlik: mentor ? null : { gorevler: [
         { no: 'G-050', gorev: '(Aka) Ders koçlarına deneme sınavı sonuçlarını iletmek', sorumlu: 'Ders Koçu Rehberi', tarihMetni: '7 Kas', gecikti: false, durum: 'Devam', tnot: 'Liste hazırlandı · Örnek DKR · 25 Eki' },
@@ -3919,10 +3940,10 @@
   function gorevlerCiz(s, bilgiEl) {
     const ic = $('gorevlerIcerik');
     ic.textContent = '';
-    if (DEMO && grupGozuModu && !s.grupGozu) s = { ok: true, grupGozu: grupGozuModu, mentor: 'Örnek Mentor', gorevler: s.gorevler || [], bitenler: [] };
+    if (DEMO && grupGozuModu && !s.grupGozu) s = { ok: true, grupGozu: grupGozuModu, mentor: 'Örnek Mentör', gorevler: s.gorevler || [], bitenler: [] };
     if (s.grupGozu) {   // 11 Kas: rehber → grubun mentor görevleri (salt okunur; düğme yok)
       $('gorevlerDefter').hidden = true;
-      ic.appendChild(el('p', { sinif: 'not', metin: s.grupGozu + (s.mentor ? ' · ' + s.mentor : ' · mentor yok') + ' — mentorun Görevlerim ekranında gördükleri. Salt okunur.' }));
+      ic.appendChild(el('p', { sinif: 'not', metin: s.grupGozu + (s.mentor ? ' · ' + s.mentor : ' · mentör yok') + ' — mentörün Görevlerim ekranında gördükleri. Salt okunur.' }));
       if (!s.gorevler.length) ic.appendChild(el('p', { sinif: 'bos', metin: 'Açık görev yok.' }));
       s.gorevler.forEach(function (g) { ic.appendChild(gKart(Object.assign({}, g, { izleyebilir: false, takip: false, izliyor: false }), false)); });
       if ((s.bitenler || []).length) {
@@ -3990,8 +4011,8 @@
       });
     }
     ic.appendChild(el('p', { sinif: 'not', metin: kisiRolu() === 'mentor'
-      ? 'Görevler rehberinizin mentor toplantısında ya da istişarede verdiği işlerdir. Bitirdiğinizde "Bitti" deyin; isterseniz kısa bir not yazın. Son tarihten bir gün önce ve geçince e-postayla hatırlatılır.'
-      : 'Rehberlik toplantısı notundaki görevler toplantı gecesi (çarşamba 23:30) deftere işlenir; ekip toplantılarında verdikleriniz hemen görünür. "Not ekle" görevi kapatmadan ne aşamada olduğunu yazar. Toplu görevlerde her mentor kendi görevini kapatır.' }));
+      ? 'Görevler rehberinizin mentör toplantısında ya da istişarede verdiği işlerdir. Bitirdiğinizde "Bitti" deyin; isterseniz kısa bir not yazın. Son tarihten bir gün önce ve geçince e-postayla hatırlatılır.'
+      : 'Rehberlik toplantısı notundaki görevler toplantı gecesi (çarşamba 23:30) deftere işlenir; ekip toplantılarında verdikleriniz hemen görünür. "Not ekle" görevi kapatmadan ne aşamada olduğunu yazar. Toplu görevlerde her mentör kendi görevini kapatır.' }));
   }
   function gorevTarihMetni(g) { return g.tarihMetni ? (g.gecikti ? 'Gecikti · ' : 'Son tarih ') + g.tarihMetni : 'Tarih yok'; }
   // ----- Görevler ekranı: sekmeler (Görevlerim · Takip · Toplantı · Notlarım; mentorda Görevlerim · Kararlar) -----
@@ -4052,7 +4073,7 @@
         } else {
           if (!(s.ekip || []).length && !tk.length) bos('Takip ettiğiniz, ekibinizde ya da verdiğiniz açık görev yok.');
           if ((s.ekip || []).length) { baslik('Ekibinizdeki ve verdiğiniz görevler'); (s.ekip || []).forEach(function (x) { alan.appendChild(ekipGorevKarti(x)); }); }
-          yardim('Toplantı notunda "cc @kişi" ile takip eden yapılırsınız: görürsünüz, durum yazarsınız, sorumlu bitirince onaylarsınız. Başka bir görevi izlemek için aşağıdaki listede ya da Toplantılar\'da bir toplantıya dokunup "Takip et" deyin: buraya düşer, bitince e-posta gelir (onay sizde değil). Toplu görevlerde her mentor kendi görevini kapatır.');
+          yardim('Toplantı notunda "cc @kişi" ile takip eden yapılırsınız: görürsünüz, durum yazarsınız, sorumlu bitirince onaylarsınız. Başka bir görevi izlemek için aşağıdaki listede ya da Toplantılar\'da bir toplantıya dokunup "Takip et" deyin: buraya düşer, bitince e-posta gelir (onay sizde değil). Toplu görevlerde her mentör kendi görevini kapatır.');
         }
       } else if (secili === 'top') {
         if (!s.toplantilar && !DEMO) alan.appendChild(el('div', { sinif: 'yukleniyor' }));   // 16 Kas: parca=ek bekleniyor
@@ -4373,7 +4394,7 @@
        tur === 'gorev' ? el('div', { sinif: 'ders-etiket', metin: 'Kime' }) : null, tur === 'gorev' ? kimeKap : null,
        tur === 'gorev' ? el('div', { sinif: 'ders-etiket', metin: 'Takip etsin (cc) · isteğe bağlı · siz kendiliğinden takip edersiniz' }) : null, tur === 'gorev' ? takipKap : null,
        tur === 'gorev' ? alanEl('Son tarih (isteğe bağlı)', tarih) : null,
-       tur === 'karar' ? el('p', { sinif: 'not', metin: 'Karar seçili toplantının kaydına yazılır; mentor toplantısı kararlarını o ekibin mentorları da görür.' }) : null,
+       tur === 'karar' ? el('p', { sinif: 'not', metin: 'Karar seçili toplantının kaydına yazılır; mentör toplantısı kararlarını o ekibin mentörleri da görür.' }) : null,
        mesaj, el('div', { sinif: 'dugmeler' }, [vz, ver])].forEach(function (y) { if (y) pen.appendChild(y); });
       document.body.appendChild(perde); document.body.appendChild(pen);
       cipCiz();
@@ -4396,28 +4417,28 @@
   function DEMO_TOPLANTILAR() {
     const m = kisiRolu() === 'mentor';
     return [{ anahtar: 'r|2026-10-26', id: 'r', ad: 'Rehberlik toplantısı', pzt: '2026-10-26', gun: '2026-10-28', buHafta: true, gorev: 0, acik: 0, gecikti: 0, bitti: 0, onay: 0, karar: 0, benim: 0 },
-      { anahtar: 'm:E Lise|2026-10-26', id: 'm:E Lise', ad: 'E Lise mentor toplantısı', pzt: '2026-10-26', gun: '2026-10-27', buHafta: true, gorev: 3, acik: 3, gecikti: 0, bitti: 0, onay: 0, karar: 1, benim: 1 },
+      { anahtar: 'm:E Lise|2026-10-26', id: 'm:E Lise', ad: 'E Lise mentör toplantısı', pzt: '2026-10-26', gun: '2026-10-27', buHafta: true, gorev: 3, acik: 3, gecikti: 0, bitti: 0, onay: 0, karar: 1, benim: 1 },
       { anahtar: 'r|2026-10-19', id: 'r', ad: 'Rehberlik toplantısı', pzt: '2026-10-19', gun: '2026-10-21', buHafta: false, gorev: 8, acik: 4, gecikti: 1, bitti: 3, onay: 1, karar: 2, benim: 0 },
-      { anahtar: 'm:E Lise|2026-10-19', id: 'm:E Lise', ad: 'E Lise mentor toplantısı', pzt: '2026-10-19', gun: '2026-10-20', buHafta: false, gorev: 2, acik: 0, gecikti: 0, bitti: 2, onay: 0, karar: 1, benim: 1 }]
+      { anahtar: 'm:E Lise|2026-10-19', id: 'm:E Lise', ad: 'E Lise mentör toplantısı', pzt: '2026-10-19', gun: '2026-10-20', buHafta: false, gorev: 2, acik: 0, gecikti: 0, bitti: 2, onay: 0, karar: 1, benim: 1 }]
       .filter(function (x) { return !m || x.id !== 'r'; });
   }
   function DEMO_DEFTER() {
     const m = kisiRolu() === 'mentor';
     return { buHafta: (m ? [] : [{ anahtar: 'r|2026-10-26', ad: 'Rehberlik toplantısı', tarihMetni: '28 Ekim Çarşamba', id: 'r' }])
-        .concat([{ anahtar: 'm:E Lise|2026-10-26', ad: 'E Lise mentor toplantısı', tarihMetni: '26 Ekim haftası', id: 'm:E Lise' }]),
-      sayfalar: [{ anahtar: 'm:E Lise|2026-10-26', ad: 'E Lise mentor toplantısı', tarihMetni: '26 Ekim haftası', hafta: '2026-10-26', madde: 4, gorev: 1, karar: 1, z: 2, maddeler: DEMO_NOT_SAYFA('m:E Lise') },
+        .concat([{ anahtar: 'm:E Lise|2026-10-26', ad: 'E Lise mentör toplantısı', tarihMetni: '26 Ekim haftası', id: 'm:E Lise' }]),
+      sayfalar: [{ anahtar: 'm:E Lise|2026-10-26', ad: 'E Lise mentör toplantısı', tarihMetni: '26 Ekim haftası', hafta: '2026-10-26', madde: 4, gorev: 1, karar: 1, z: 2, maddeler: DEMO_NOT_SAYFA('m:E Lise') },
                  { anahtar: 'r|2026-10-19', ad: 'Rehberlik toplantısı', tarihMetni: '21 Ekim Çarşamba', hafta: '2026-10-19', madde: 7, gorev: 3, karar: 0, z: 1, maddeler: DEMO_NOT_SAYFA('r') }] };
   }
   function DEMO_NOT_SAYFA(a) {
     return /^m:/.test(a) ? [{ m: 'E11 kamp kaydı hâlâ eksik, velilerle konuşulacak', tur: 'gorev', etiket: '→ Görev · E11 mentoru · 3 Kas' },
-      { m: 'Telefonlar buluşma girişinde toplanacak', tur: 'karar', etiket: '→ Karar' }, { m: 'Yusuf iki haftadır gelmiyor; önce mentoru arasın', tur: '', etiket: '' },
+      { m: 'Telefonlar buluşma girişinde toplanacak', tur: 'karar', etiket: '→ Karar' }, { m: 'Yusuf iki haftadır gelmiyor; önce mentörü arasın', tur: '', etiket: '' },
       { m: 'Kasım veli toplantısı için salon listesi', tur: '', etiket: '' }] : [];
   }
   function DEMO_TOPLANTI_DETAY(a) {
-    return { ok: true, anahtar: a, ad: /^r/.test(a) ? 'Rehberlik toplantısı' : 'E Lise mentor toplantısı', tarihMetni: '21 Ekim Çarşamba', notVar: true, benimNot: true,
+    return { ok: true, anahtar: a, ad: /^r/.test(a) ? 'Rehberlik toplantısı' : 'E Lise mentör toplantısı', tarihMetni: '21 Ekim Çarşamba', notVar: true, benimNot: true,
       gorevler: [{ no: 'G-070', gorev: 'K yatılı tablosunun kurulması', sorumlu: 'K rehberi', tarihMetni: '28 Eki', gecikti: true, durum: 'Açık', kaynak: 'Rehberlik', gecmis: [], benim: false },
                  { no: 'G-052', gorev: 'AKA Koçlara deneme sonuçlarını iletmek', sorumlu: 'Ders Koçu Rehberi', tarihMetni: '7 Kas', durum: 'Onay bekliyor', kaynak: 'Rehberlik', takipciler: 'Akademik mesul', gecmis: [{ m: 'Gönderildi', kim: 'Örnek DKR', z: '2026-10-27', tur: 'bitti' }], benim: false },
-                 { no: 'G-071', gorev: 'Lise ortak müfredatını mentorlara duyurmak', sorumlu: 'E Lise rehberi', tarihMetni: '25 Eki', durum: 'Tamamlandı', kaynak: 'Rehberlik', gecmis: [], benim: false }],
+                 { no: 'G-071', gorev: 'Lise ortak müfredatını mentörlere duyurmak', sorumlu: 'E Lise rehberi', tarihMetni: '25 Eki', durum: 'Tamamlandı', kaynak: 'Rehberlik', gecmis: [], benim: false }],
       kararlar: [{ karar: 'Veli toplantısı 15 Kasım\'da yapılacak', veren: '' }] };
   }
   function kararKarti(metin, alt) {
@@ -4632,7 +4653,7 @@
     return dugum;
   }
   let etiketAday = [];   // [{ ad, alt }] — sunucudan (Görevler yanıtı); notta "@" ile etiketlenebilecek kişiler
-  const DEMO_ETIKET = [{ ad: 'Örnek Rehber', alt: 'E Lise rehberi' }, { ad: 'Örnek Kadın Rehber', alt: 'K rehberi' }, { ad: 'Örnek Org', alt: 'Org sorumlusu' }, { ad: 'Örnek Koç Rehberi', alt: 'Ders Koçu Rehberi (E)' }, { ad: 'Örnek Mentor', alt: 'Mentor · E10' }];
+  const DEMO_ETIKET = [{ ad: 'Örnek Rehber', alt: 'E Lise rehberi' }, { ad: 'Örnek Kadın Rehber', alt: 'K rehberi' }, { ad: 'Örnek Org', alt: 'Org sorumlusu' }, { ad: 'Örnek Koç Rehberi', alt: 'Ders Koçu Rehberi (E)' }, { ad: 'Örnek Mentör', alt: 'Mentör · E10' }];
   /** Not ekle (takip eden / izleyen): durum değişmez; toplu görevde bütün sorumlulara düşer */
   function yorumEditoru(g, kart, dug) {
     const eski = Array.from(dug.childNodes);
@@ -4765,17 +4786,17 @@
     return k;
   }
   function DEMO_TOPLANTI_OZET() {
-    return { id: 'm:E Lise', ad: 'E Lise mentor toplantısı',
+    return { id: 'm:E Lise', ad: 'E Lise mentör toplantısı',
       bugun: [{ tur: 'Karar', metin: 'Buluşmalarda telefonlar girişte toplanacak', kime: [] },
-              { tur: 'Görev', metin: 'Kasım kampı kayıt listesini gönderin', kime: ['Örnek Mentor', 'Örnek Mentor 2'] }],
-      tur: [{ grup: 'E10', mentor: 'Örnek Mentor', tarih: '19 Eki', katilim: '8/10', verim: 'İyi', iyi: 'Sohbet çok ilgi gördü', rehbere: 'Kamp için araç lazım', dikkat: '' },
-            { grup: 'E11', mentor: 'Örnek Mentor 2', tarih: '', katilim: '', verim: '', iyi: '', rehbere: '', dikkat: '' }] };
+              { tur: 'Görev', metin: 'Kasım kampı kayıt listesini gönderin', kime: ['Örnek Mentör', 'Örnek Mentör 2'] }],
+      tur: [{ grup: 'E10', mentor: 'Örnek Mentör', tarih: '19 Eki', katilim: '8/10', verim: 'İyi', iyi: 'Sohbet çok ilgi gördü', rehbere: 'Kamp için araç lazım', dikkat: '' },
+            { grup: 'E11', mentor: 'Örnek Mentör 2', tarih: '', katilim: '', verim: '', iyi: '', rehbere: '', dikkat: '' }] };
   }
   /** Toplantı ekranı: hazır açılmış Görev / Karar formu · bugün girilenler · grup turu (mentorların son raporlarından) */
   function toplantiBolumu(ic, s) {
     const t = s.toplanti;
     $('gorevlerBaslik').textContent = t.ad;
-    ic.appendChild(el('p', { sinif: 'not', metin: 'Toplantıda kararları ve görevleri buradan girin. Görevler hemen sorumlusunun Görevlerim ekranına düşer; mentor toplantısı kararlarını mentorlar da görür.' }));
+    ic.appendChild(el('p', { sinif: 'not', metin: 'Toplantıda kararları ve görevleri buradan girin. Görevler hemen sorumlusunun Görevlerim ekranına düşer; mentör toplantısı kararlarını mentörler da görür.' }));
     ic.appendChild(gorevEkleFormu(s, t.id));
     ic.appendChild(el('div', { sinif: 'hs-baslik', metin: 'Bu toplantıda bugün girilenler' }));
     if (!t.bugun.length) ic.appendChild(el('p', { sinif: 'bos', metin: 'Henüz kayıt yok.' }));
@@ -4786,14 +4807,14 @@
         el('div', { sinif: 'gorev-alt' }, [el('span', { sinif: 'rp-cip', metin: x.tur }), x.kime.length ? el('span', { metin: x.kime.join(', ') }) : null])]));
     });
     if (t.tur.length) {
-      ic.appendChild(el('div', { sinif: 'hs-baslik', metin: 'Grup turu · mentorların son raporlarından' }));
+      ic.appendChild(el('div', { sinif: 'hs-baslik', metin: 'Grup turu · mentörlerin son raporlarından' }));
       t.tur.forEach(function (g) {
         const ozet = [g.grup, g.mentor, g.tarih ? g.tarih + ' raporu' : 'rapor yok', g.katilim ? 'katılım ' + g.katilim : '', g.verim].filter(String).join(' · ');
         const gv = el('button', { sinif: 'kucuk rp-gv', type: 'button', metin: 'Görev ver' });
         gv.onclick = function (e) { e.preventDefault(); e.stopPropagation(); if (gorevFormDoldur) gorevFormDoldur({ grup: g.grup, metin: g.rehbere || '' }); };
         const d = el('details', { sinif: 'gorev-kart rp-tur' }, [el('summary', {}, [el('span', { metin: ozet }), gv])]);
         const dl = el('dl');
-        [['Konu', g.konu ? g.konu + (g.konuAciklama ? ' · ' + g.konuAciklama : '') : ''], ['Mentorun notu', g.iyi], ['Rehberden istek', g.rehbere], ['⚑ Takip', g.dikkat]].forEach(function (x) {
+        [['Konu', g.konu ? g.konu + (g.konuAciklama ? ' · ' + g.konuAciklama : '') : ''], ['Mentörün notu', g.iyi], ['Rehberden istek', g.rehbere], ['⚑ Takip', g.dikkat]].forEach(function (x) {
           if (x[1]) { dl.appendChild(el('dt', { metin: x[0] })); dl.appendChild(el('dd', { metin: x[1] })); }
         });
         d.appendChild(dl.firstChild ? dl : el('p', { sinif: 'not', metin: g.tarih ? 'Raporda not yok.' : 'Bu grubun son iki haftada raporu yok.' }));
@@ -4807,7 +4828,7 @@
     const ac = el('button', { sinif: 'kucuk sicak', type: 'button', metin: '+ Yeni' });   // ac.onclick = formu açar (toplantı ekranı doğrudan çağırır)
     const yeni = el('button', { sinif: 'kucuk sicak', type: 'button', metin: '+ Yeni' });
     const yalnizGorev = s.secenekler.every(function (x) { return x.yalnizGorev; });   // akademik mesul: yalnız mentorlara görev (4 Kas)
-    const secim = el('div', { sinif: 'gk-secim', hidden: '' }, [['Görev', 'gk-ik-g', '✓', yalnizGorev ? 'Mentorlara akademik iş verin: kim, ne zamana kadar. Bitince "Bitti" der, onay size gelir; ekibin rehberi de görür.' : 'Birine iş verin: kim, ne zamana kadar. Bitince o kişi "Bitti" der.'],
+    const secim = el('div', { sinif: 'gk-secim', hidden: '' }, [['Görev', 'gk-ik-g', '✓', yalnizGorev ? 'Mentörlere akademik iş verin: kim, ne zamana kadar. Bitince "Bitti" der, onay size gelir; ekibin rehberi de görür.' : 'Birine iş verin: kim, ne zamana kadar. Bitince o kişi "Bitti" der.'],
       ['Karar', 'gk-ik-k', 'K', 'Alınan kararı kaydedin. Kimsenin işi değil; ilgili herkes görür.'],
       ['Not', 'gk-ik-n', 'N', 'Kendinize not alın. Yalnız siz görürsünüz; sonra göreve ya da karara çevirebilirsiniz.']].filter(function (x) { return !yalnizGorev || x[0] === 'Görev'; }).map(function (x) {
         const b = el('button', { type: 'button', sinif: 'gk-secenek' }, [el('span', { sinif: 'gk-ik ' + x[1], metin: x[2] }), el('span', {}, [el('b', { metin: x[0] }), el('span', { metin: x[3] })])]);
@@ -5226,9 +5247,9 @@
   let demoTemizlik = null;
   function DEMO_TEMIZLIK(ek) {
     if (!demoTemizlik) demoTemizlik = { ok: true, grup: 'E10', daire: 'Daire 5', tarih: '2026-10-16', ogrenciler: ['Ahmet', 'Mehmet', 'Yusuf', 'Ali', 'Ömer'], maddeler: [
-      { ad: 'Bulaşıklar', ogrenciler: ['Ali', 'Ömer'], tamam: true, saat: '12:51', kim: 'Örnek Mentor' }, { ad: 'Çöpler', ogrenciler: ['Ahmet'], tamam: false },
+      { ad: 'Bulaşıklar', ogrenciler: ['Ali', 'Ömer'], tamam: true, saat: '12:51', kim: 'Örnek Mentör' }, { ad: 'Çöpler', ogrenciler: ['Ahmet'], tamam: false },
       { ad: 'Yerleri süpürme', ogrenciler: ['Mehmet'], tamam: false }, { ad: 'Banyo ve lavabo', ogrenciler: ['Yusuf'], tamam: false },
-      { ad: 'Kontrol (mentor)', ogrenciler: ['Mentor'], tamam: false, mentor: true }] };
+      { ad: 'Kontrol (mentör)', ogrenciler: ['Mentör'], tamam: false, mentor: true }] };
     const q = new URLSearchParams(ek || ''), m = demoTemizlik.maddeler.filter(function (x) { return x.ad === q.get('madde'); })[0];
     if (m && q.has('tamam')) { m.tamam = q.get('tamam') === '1'; m.saat = m.tamam ? '12:58' : ''; }
     if (m && q.has('ogrenciler')) m.ogrenciler = q.get('ogrenciler').split(',').filter(String);
@@ -5285,7 +5306,7 @@
       if (salt) tik.disabled = true;
       else tik.onclick = function () { tik.disabled = true; temizlikYukle(satir, 'madde=' + encodeURIComponent(m.ad) + '&tamam=' + (m.tamam ? '0' : '1')); };
       const bugun = (m.bugun || m.ogrenciler).concat((m.ek || []).map(function (o) { return o + ' (ek görev)'; }));
-      const kimler = el('div', { sinif: 'temizlik-kim', metin: m.mentor ? 'Mentor: pencereler, ışıklar, kapı' : (bugun.join(', ') || 'Kimse yok') });
+      const kimler = el('div', { sinif: 'temizlik-kim', metin: m.mentor ? 'Mentör: pencereler, ışıklar, kapı' : (bugun.join(', ') || 'Kimse yok') });
       const govde = el('div', { sinif: 'temizlik-govde' }, [el('div', { sinif: 'temizlik-ad', metin: m.ad }), kimler,
         m.tamam && m.saat ? el('div', { sinif: 'temizlik-saat', metin: m.saat + (m.kim ? ' · ' + m.kim : '') }) : null]);
       kart.appendChild(tik); kart.appendChild(govde);
@@ -5437,16 +5458,16 @@
   // ---------- Yardım: "Nasıl yaparım?" (17 Kas) — soru listesi; role göre; arama; "Oraya git" ----------
   // rol: 'mentor' (rehber / org da görür) · 'rehber' (yalnız rehber / org) · 'ortak' (herkes). git: açılacak ekran.
   const YARDIM = [
-    { b: 'Rehber için', rol: 'rehber', s: 'Bir grubun ekranına nasıl bakarım?', a: ['Ana sayfada “Ekibim” bölümünde grubun kartına dokunun.', 'O grubun mentorunun gördüğü ekran açılır; üstteki yeşil şeritte grubun adı yazar.', 'Soldaki okla kendi ana sayfanıza dönersiniz; “Grup değiştir” ile doğrudan başka bir gruba geçersiniz.'] },
+    { b: 'Rehber için', rol: 'rehber', s: 'Bir grubun ekranına nasıl bakarım?', a: ['Ana sayfada “Ekibim” bölümünde grubun kartına dokunun.', 'O grubun mentörünün gördüğü ekran açılır; üstteki yeşil şeritte grubun adı yazar.', 'Soldaki okla kendi ana sayfanıza dönersiniz; “Grup değiştir” ile doğrudan başka bir gruba geçersiniz.'] },
     { b: 'Rehber için', rol: 'rehber', s: 'Kim rapor verdi, kim vermedi nasıl görürüm?', git: 'raporlar', a: ['Ana sayfada “Haftalık raporlar”ı açın.', '“Son gelenler” en yeni raporu en üstte gösterir; geç gönderilen raporlar işaretlidir.', 'Hafta sekmelerinde rapor vermeyen gruplar “rapor yok” diye görünür.'] },
-    { b: 'Rehber için', rol: 'rehber', s: 'Nasıl görev veririm, mentorlara nasıl dağıtırım?', git: 'gorev', a: ['“Görevlerim”i açıp “+ Yeni”ye dokunun.', 'Ne yapılacağını yazın, “Kime” bölümünden kişileri ya da bir ekibin bütün mentorlarını seçin, son tarihi ekleyin.', 'Görev her kişiye ayrı açılır ve e-postayla haber gider. Toplu görevde “Not ekle” ile yazdığınız not herkese düşer.', 'Rehberlik toplantı notunda sorumluya “Mentorlar” yazarsanız görev en geç bir saat içinde mentorlara dağıtılır.'] },
+    { b: 'Rehber için', rol: 'rehber', s: 'Nasıl görev veririm, mentörlere nasıl dağıtırım?', git: 'gorev', a: ['“Görevlerim”i açıp “+ Yeni”ye dokunun.', 'Ne yapılacağını yazın, “Kime” bölümünden kişileri ya da bir ekibin bütün mentörlerini seçin, son tarihi ekleyin.', 'Görev her kişiye ayrı açılır ve e-postayla haber gider. Toplu görevde “Not ekle” ile yazdığınız not herkese düşer.', 'Rehberlik toplantı notunda sorumluya “Mentörler” yazarsanız görev en geç bir saat içinde mentörlere dağıtılır.'] },
     { b: 'Rehber için', rol: 'rehber', s: 'Takvime etkinlik ve link nasıl eklerim?', git: 'takvim', a: ['“Takvim”i açın, günü seçip “+ Ekle”ye dokunun.', 'Başlığı, saati, türü ve “Kimler”i seçin. Kendi tarafınız varsayılandır; “Herkes” listenin sonundadır.', 'Link için “Not ya da bağlantı” alanını kullanın; takvimde “Bağlantıyı aç” olarak görünür.'] },
     { b: 'Rehber için', rol: 'rehber', s: 'Yatılı talebini nasıl onaylarım?', git: 'yatili', a: ['“Yatılı” ekranını açın; ekibinizin talepleri listede görünür.', 'Talepte “Onayla”ya dokunun. Değiştirmek için “Onayı kaldır”.', 'İptal talebi gelirse sebebi görünür: “İptali onayla” ya da “Reddet”.'] },
-    { b: 'Rehber için', rol: 'rehber', s: 'Mentorlara gündem nasıl iletilir?', a: ['Rehberlik toplantı notundaki “İletilecekler” tablosunu kullanın.', '“Kime” sütununa “Mentorlar” ya da ekibin adını, “Ne” sütununa maddeleri yazın. Alt maddeler başlığıyla birlikte gider.', 'Maddeler o haftanın mentor toplantı notuna ve mentorların “Gündem” ekranına düşer.'] },
+    { b: 'Rehber için', rol: 'rehber', s: 'Mentörlere gündem nasıl iletilir?', a: ['Rehberlik toplantı notundaki “İletilecekler” tablosunu kullanın.', '“Kime” sütununa “Mentörler” ya da ekibin adını, “Ne” sütununa maddeleri yazın. Alt maddeler başlığıyla birlikte gider.', 'Maddeler o haftanın mentör toplantı notuna ve mentörlerin “Gündem” ekranına düşer.'] },
     { b: 'Her hafta', rol: 'mentor', s: 'Haftalık raporu nasıl doldururum?', git: 'rapor', a: ['Buluşmadan sonra ana sayfada “Haftalık raporu doldur” kartına dokunun.', 'Buluşma tarihini seçin, yoklamayı işaretleyin (Geldi / Gelmedi / Mazeretli) ve soruları cevaplayın.', '“Gönder”e basın. Yaklaşık iki dakika sürer.'] },
     { b: 'Her hafta', rol: 'mentor', s: 'Gönderdiğim raporu nasıl düzeltirim?', git: 'rapor', a: ['Ana sayfada “Haftalık rapor” satırına dokunun; yanında “Gönderildi” yazar.', 'Rapor önceki cevaplarınızla açılır. Düzeltip tekrar gönderin; eskisinin yerine geçer.'] },
     { b: 'Her hafta', rol: 'ortak', s: 'Bana verilen görevi nasıl kapatırım?', git: 'gorev', a: ['Ana sayfada “Görevlerim”i açın.', 'İş sürüyorsa “Durum yaz” ile kısa bir not düşün; görev açık kalır.', 'Bittiyse “Bitti” → isterseniz bir not → “Bitti olarak kaydet”. Yanlışlıkla kapattıysanız “Geri al”.'] },
-    { b: 'Her hafta', rol: 'mentor', s: 'Gündem nedir, nerede görürüm?', git: 'gundem', a: ['Gündem, rehberlik toplantısından mentorlara iletilenlerdir: duyurular, tarihler, hatırlatmalar.', 'Ana sayfada “Gündem”e dokunun; o haftanın maddeleri açılır.', 'Sizden bir iş isteniyorsa o ayrıca “Görevlerim”de görünür.'] },
+    { b: 'Her hafta', rol: 'mentor', s: 'Gündem nedir, nerede görürüm?', git: 'gundem', a: ['Gündem, rehberlik toplantısından mentörlere iletilenlerdir: duyurular, tarihler, hatırlatmalar.', 'Ana sayfada “Gündem”e dokunun; o haftanın maddeleri açılır.', 'Sizden bir iş isteniyorsa o ayrıca “Görevlerim”de görünür.'] },
     { b: 'Grubum', rol: 'mentor', s: 'Öğrencimin okumasını nasıl girerim?', git: 'grubum', a: ['“Grubum”u açın, öğrencinin kartında “Okuma gir”e dokunun.', 'Kitabı, kaldığı sayfayı ve okuma süresini yazıp kaydedin.', 'Puanlar ve “Okuma şampiyonları” bu kayıtlardan hesaplanır.'] },
     { b: 'Grubum', rol: 'mentor', s: 'Öğrenci hakkında nasıl not yazarım?', git: 'grubum', a: ['“Grubum”da öğrencinin kartında “+ Not ekle”ye dokunun.', 'Hedefler, ders durumu, davranış / gözlem ve notlar kutularından gerekenleri doldurup “Kaydet”e basın.', 'Notları yalnız siz ve rehberiniz görür. Veli iletişim bilgisi buraya yazılmaz.'] },
     { b: 'Grubum', rol: 'mentor', s: 'Veli e-postası eksik olanlara linki nasıl gönderirim?', git: 'grubum', a: ['“Grubum”da en üstteki “Veli bilgileri” kutusuna bakın.', '“Eksik e-postaları iste” düğmesi varsa dokunun; “Henüz yazmayanlar” listesi açılır.', 'Öğrencinin yanındaki “Gönder”e dokunup WhatsApp’ta o öğrenciyi ya da velisini seçin. Veli e-postası zorunludur.'] },
@@ -5466,7 +5487,7 @@
     YARDIM.forEach(function (x) {
       if (!(x.rol === 'ortak' || (x.rol === 'mentor' && mentorMu) || (x.rol === 'rehber' && rehberMi))) return;
       if (ara && kucuk(x.s + ' ' + x.a.join(' ')).indexOf(ara) < 0) return;
-      const b = x.b === 'Rehber için' ? x.b : rehberMi ? 'Mentorlar için · ' + x.b : x.b;
+      const b = x.b === 'Rehber için' ? x.b : rehberMi ? 'Mentörler için · ' + x.b : x.b;
       if (b !== bolum) { bolum = b; kap.appendChild(el('div', { sinif: 'hs-baslik', metin: b })); }
       const d = el('details', { sinif: 'yrd' }, [el('summary', { metin: x.s }), el('ol', {}, x.a.map(function (m) { return el('li', { metin: m }); }))]);
       if (x.git && GIT[x.git]) {
@@ -5874,7 +5895,7 @@
       gorevler: [
         { satir: 1, gorev: 'Yatılı için veli izin formlarını topla', sorumlu: 'E10', tarih: '14 Eki', tamam: false },
         { satir: 2, gorev: 'Kahoot sorularını hazırla (Doğruluk ve güvenilirlik)', sorumlu: 'E11', tarih: '12 Eki', tamam: true },
-        { satir: 3, gorev: 'Kitap okuma listesini güncelle', sorumlu: 'Tüm mentorlar', tarih: '', tamam: false },
+        { satir: 3, gorev: 'Kitap okuma listesini güncelle', sorumlu: 'Tüm mentörler', tarih: '', tamam: false },
       ],
       html: '<h3>1. Rehberlik toplantısından aktarılanlar</h3><ul><li>Yatılılarda misafir programı netleşti.</li></ul>' +
             '<h3>3. Haftanın gündemi</h3><ul><li>Doğruluk konusunu tartışma sorusuyla açın.</li><li>Yoklamayı buluşma sonunda girin.</li></ul>' +
@@ -5916,7 +5937,7 @@
   const DERS_HATA = {
     dersKurulum: 'Ders Desteği tablosu henüz kurulmadı (sistem sorumlusu: dersDestegiKur).', dersYok: 'Talep bulunamadı; liste yenilendi.',
     dersDurum: 'Talebin durumu değişmiş; liste yenilendi.', dersEksik: 'Ders ve konuyu seçin.', dersAyni: 'Bu öğrenci için bu konuda açık bir talep zaten var.',
-    okulEksik: 'Sınıfı seçin ve en az bir ders işaretleyin.', link: 'Bu link geçerli değil. Mentorunuzdan yeni link isteyin.',
+    okulEksik: 'Sınıfı seçin ve en az bir ders işaretleyin.', link: 'Bu link geçerli değil. Mentörünüzden yeni link isteyin.',
     dersAdayDers: 'En az bir ders seçin.', dersAdayEposta: 'E-posta adresi geçerli değil.', dersAdayVar: 'Bu kişi bu grupta zaten aday ya da koç.',
     dersKocTaraf: 'Bu koç diğer tarafta kayıtlı; bu öğrenciye atanamaz.',
     dersKoc: 'Koç bulunamadı ya da aktif değil (Koçlar sekmesi).', dersKocEposta: 'Koçun e-postası Koçlar sekmesinde eksik.',
@@ -6081,7 +6102,7 @@
     }
     if (s.koclar) ic.appendChild(koclarBolumu(s));
     ic.appendChild(el('p', { sinif: 'not', metin: s.yetki.yonet
-      ? 'Akademik mesul bu listeyi görür; koç ataması ve onay sizde. 24 saat cevap gelmezse sistem hatırlatır, 48 saatte mentora haber verir.'
+      ? 'Akademik mesul bu listeyi görür; koç ataması ve onay sizde. 24 saat cevap gelmezse sistem hatırlatır, 48 saatte mentöre haber verir.'
       : s.rol === 'akademik' ? 'Bütün grupların talepleri. Koç ataması ve son onay ekibin Ders Koçu Rehberinde; yeni talep, onaylanan görüşme (takvim daveti) ve raporlar size e-postayla da gelir.'
       : 'Saati öğrenci seçer (e-postayla; e-postası yoksa link size gelir). Bu yıl bu koçla ilk görüşmeyse ardından veliye onay e-postası gider. 2 gün cevap gelmezse size haber verilir; linkleri WhatsApp\'tan da iletebilirsiniz.' }));
   }
@@ -6152,7 +6173,7 @@
   /** Ders desteği ekranındaki veri (kişinin görebildiği kadarı) → üç sayfalı Excel. */
   function dersExcel(s) {
     const gun = new Date(), tarih = gun.getFullYear() + '-' + String(gun.getMonth() + 1).padStart(2, '0') + '-' + String(gun.getDate()).padStart(2, '0');
-    const sayfalar = [{ ad: 'Talepler', satirlar: [['ID', 'Grup', 'Öğrenci', 'Sınıf', 'Ders', 'Kurs', 'Konu', 'Ne durumda', 'Ne zamana', 'Durum', 'Bekleyen', 'Ders koçu', 'Mentor', 'Açan', 'Açıldı', 'Görüşme', 'Not']]
+    const sayfalar = [{ ad: 'Talepler', satirlar: [['ID', 'Grup', 'Öğrenci', 'Sınıf', 'Ders', 'Kurs', 'Konu', 'Ne durumda', 'Ne zamana', 'Durum', 'Bekleyen', 'Ders koçu', 'Mentör', 'Açan', 'Açıldı', 'Görüşme', 'Not']]
       .concat(s.talepler.map(function (t) { return [t.id, t.grup, t.ogr, t.sinif, DERS_TR[t.ders] || t.ders, t.kurs, t.konu, t.seviye, t.zaman, t.durum, t.bekleyen || '', t.koc, t.mentor, t.acan || '', t.acildi || '', t.secilen ? t.secilen.metin : '', t.not]; })) }];
     if (s.koclar) sayfalar.push({ ad: 'Ders koçları', satirlar: [['No', 'Ad', 'Durum', 'Taraf', 'Grup', 'Tür', 'Dersler', 'Kapasite', 'Aktif talep', 'Ekleyen', 'Bilgi']]
       .concat(s.koclar.map(function (c) { return [+c.no || c.no, c.ad, c.aday ? 'Aday' : c.aktif ? 'Aktif' : 'Pasif', c.taraf || '', c.grup || '', c.tur, dersAdlari(c.dersler), c.kapasite, c.yuk, c.form ? 'Form' : c.ekleyen || '', c.bilgi || '']; })) });
@@ -6342,7 +6363,7 @@
     kart.appendChild(el('div', { sinif: 'ders-ust' }, [el('span', { sinif: 'gorev-metin', metin: t.ogr + ' · ' + dersAdi(t) }),
       el('span', { sinif: 'durum' + (t.durum === 'Tamamlandı' ? '' : t.durum === 'İptal' ? ' kapali' : ' bekliyor'), metin: t.durum })]));
     kart.appendChild(el('div', { sinif: 'gorev-alt', metin: [s.yetki.koc ? '' : t.grup, t.konu, t.koc && !s.yetki.koc ? 'Koç: ' + t.koc : '',
-      t.mentor ? 'Mentor: ' + t.mentor : '', t.acildi ? 'açıldı ' + t.acildi : ''].filter(String).join(' · ') }));
+      t.mentor ? 'Mentör: ' + t.mentor : '', t.acildi ? 'açıldı ' + t.acildi : ''].filter(String).join(' · ') }));
     if (aktif && t.bekleyen) kart.appendChild(el('div', { sinif: 'ders-bekleyen', metin: 'Bekleyen: ' + t.bekleyen + ' · ' + sureSaat(t.saat) }));
     if (t.secilen) kart.appendChild(el('div', { sinif: 'ders-saat', metin: (t.durum === 'Son onay' || t.durum === 'Veli onayı' ? 'Seçilen: ' : '') + t.secilen.metin }));
     if (t.durum === 'Saat seçimi' && t.secenekler.length)
@@ -6656,7 +6677,7 @@
     [el('span', { sinif: 'ders-etiket', metin: 'Ders yapıldı mı?' }),
      secimGrubu(['Yapıldı', 'Öğrenci gelmedi', 'Ertelendi'], false, function () { return v.yapildi; }, function (x) { v.yapildi = x; ciz(); }),
      durumKutu, tekrarKutu, alanEl('Not', not), test,
-     el('p', { sinif: 'not', metin: 'Rapor öğrenciye, veliye, mentora, Ders Koçu Rehberine ve akademik mesule gider. "Ertelendi" seçerseniz takvim daveti iptal olur ve yeni saat önerirsiniz.' }),
+     el('p', { sinif: 'not', metin: 'Rapor öğrenciye, veliye, mentöre, Ders Koçu Rehberine ve akademik mesule gider. "Ertelendi" seçerseniz takvim daveti iptal olur ve yeni saat önerirsiniz.' }),
      el('div', { sinif: 'dugmeler' }, [gonder])].forEach(function (x) { f.appendChild(x); });
     ciz();
     return f;
@@ -6682,7 +6703,7 @@
     try {
       const s = DEMO ? DEMO_SECIM() : await (await fetch(VERI_URL + '?format=json&islem=dersSecimGetir&id=' + encodeURIComponent(DERS_LINK[1]) +
         '&r=' + DERS_LINK[2] + '&t=' + encodeURIComponent(DERS_LINK[3]), { cache: 'no-store' })).json();
-      if (!s.ok) { ic.textContent = ''; ic.appendChild(el('div', { sinif: 'bilgi uyari', metin: 'Bu link artık geçerli değil (saatler değişmiş ya da talep kapanmış olabilir). Yeni bir e-posta gelmediyse mentorunuza yazın.' })); return; }
+      if (!s.ok) { ic.textContent = ''; ic.appendChild(el('div', { sinif: 'bilgi uyari', metin: 'Bu link artık geçerli değil (saatler değişmiş ya da talep kapanmış olabilir). Yeni bir e-posta gelmediyse mentörünüze yazın.' })); return; }
       secimSayfasi(s, on);
     } catch (e) { ic.textContent = 'Bağlantı kurulamadı. Tekrar deneyin.'; }
   }
@@ -6691,14 +6712,14 @@
     ic.textContent = '';
     $('derslerBaslik').textContent = s.ogr + ' · ders desteği';
     const dl = el('dl', { sinif: 'ders-bilgi' });
-    [['Ders', s.ders], ['Ders koçu', s.koc + (s.kocTur ? ' (' + s.kocTur.toLocaleLowerCase('tr') + ')' : '')], ['Mentor', s.mentor]].forEach(function (x) {
+    [['Ders', s.ders], ['Ders koçu', s.koc + (s.kocTur ? ' (' + s.kocTur.toLocaleLowerCase('tr') + ')' : '')], ['Mentör', s.mentor]].forEach(function (x) {
       if (x[1]) { dl.appendChild(el('dt', { metin: x[0] })); dl.appendChild(el('dd', { metin: x[1] })); }
     });
     ic.appendChild(el('div', { sinif: 'kart' }, [dl]));
     if (!s.acik) {
       ic.appendChild(el('div', { sinif: 'bilgi', metin: s.durum === 'Planlandı' ? 'Görüşme planlandı: ' + s.secilen + '. Takvim daveti e-postanızda.'
         : s.durum === 'Veli onayı' ? 'Saat seçildi: ' + s.secilen + '. Veli onayı bekleniyor.'
-        : s.durum === 'Son onay' ? 'Saat seçildi' + (s.rol === 'v' ? ' ve onaylandı' : '') + ': ' + s.secilen + '. Ders Koçu Rehberi onaylayınca takvim daveti gelecek. Bir sorun varsa mentorunuzla görüşün.'
+        : s.durum === 'Son onay' ? 'Saat seçildi' + (s.rol === 'v' ? ' ve onaylandı' : '') + ': ' + s.secilen + '. Ders Koçu Rehberi onaylayınca takvim daveti gelecek. Bir sorun varsa mentörünüzle görüşün.'
         : 'Bu talep için seçim kapandı (' + s.durum + ').' }));
       return;
     }
@@ -6764,7 +6785,7 @@
 
   // ----- Aile kayıt linki (?aile=E7.xxxx): grubun listesi → kendi adına dokun → iletişim velisi + öğrenci e-postası -----
   // Kayıtlı bilgi hiç gösterilmez; kayıtlı ad kilitli (düzeltmeyi mentor yapar).
-  const AILE_HATA = { link: 'Bu link artık geçerli değil. Mentorunuzdan yeni link isteyin.', kayitli: 'Bu öğrencinin bilgileri zaten kayıtlı. Değişiklik için mentorunuza yazın.',
+  const AILE_HATA = { link: 'Bu link artık geçerli değil. Mentörünüzden yeni link isteyin.', kayitli: 'Bu öğrencinin bilgileri zaten kayıtlı. Değişiklik için mentörünüze yazın.',
                       eksik: 'Veli e-postası zorunlu. Lütfen geçerli bir e-posta adresi yazın.', satir: 'Öğrenci listede bulunamadı. Sayfayı yenileyin.' };
   let aileVeri = null;
   // ----- Okul dersleri formu: grup linkinden (öğrenci / veli) ve mentor ekranından aynı form -----
@@ -6886,7 +6907,7 @@
       liste.appendChild(b);
     });
     ic.appendChild(liste);
-    ic.appendChild(el('p', { sinif: 'not', metin: 'Adı ✓ olan öğrencinin bilgileri kayıtlı. Değiştirmek için mentorunuza yazın.' }));
+    ic.appendChild(el('p', { sinif: 'not', metin: 'Adı ✓ olan öğrencinin bilgileri kayıtlı. Değiştirmek için mentörünüze yazın.' }));
   }
   function aileFormu(s, o) {
     const ic = $('derslerIcerik');
@@ -6941,18 +6962,18 @@
 
   // ----- Demo (?demo&ekran=dersler, &rol=koc / &rol=mentor; ?demo&d=D-0001.v.x → seçim sayfası) -----
   let demoDers = null;
-  let demoAday = [{ no: '4', ad: 'Ali', tur: 'Liseli', dersler: ['Chemistry', 'Mathematics'], kapasite: 3, aktif: false, aday: true, yuk: 0, eposta: false, grup: 'E10', ekleyen: 'Örnek Mentor' },
-    { no: '5', ad: 'Kerem', tur: 'Liseli', dersler: ['Physics'], kapasite: 3, aktif: false, aday: true, yuk: 0, eposta: true, grup: 'E11', ekleyen: 'Örnek Mentor 2' }];
+  let demoAday = [{ no: '4', ad: 'Ali', tur: 'Liseli', dersler: ['Chemistry', 'Mathematics'], kapasite: 3, aktif: false, aday: true, yuk: 0, eposta: false, grup: 'E10', ekleyen: 'Örnek Mentör' },
+    { no: '5', ad: 'Kerem', tur: 'Liseli', dersler: ['Physics'], kapasite: 3, aktif: false, aday: true, yuk: 0, eposta: true, grup: 'E11', ekleyen: 'Örnek Mentör 2' }];
   if (DEMO) demoAday.push({ no: '20', ad: 'Zeynep Arslan', tur: '', dersler: ['Mathematics', 'Science', 'English Language Arts'], kapasite: 4, aktif: false, aday: true, yuk: 0, eposta: true, grup: '', ekleyen: 'Form', form: true, bilgi: 'Sınıflar: 5, 6, 7 · Online · Yeni öğrenci: Yes' },
     { no: '21', ad: 'Ahmet', tur: 'Liseli', dersler: ['Mathematics', 'Physics'], kapasite: 2, aktif: false, aday: true, yuk: 0, eposta: true, grup: 'E10', ekleyen: 'Form', form: true, bilgi: 'Sınıflar: 7, 8, 9 · Both · Yeni öğrenci: Yes' });
   function DEMO_DERS() {
     if (!demoDers) demoDers = [
-      { id: 'D-0003', grup: 'E11', ogr: 'Elif', sinif: '11', ders: 'Biology', kurs: 'Biology 20', konu: 'Ecosystems', seviye: 'Kısmen', zaman: 'Bu hafta', not: 'Sınav 30 Ekim.', acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Koç ataması', kocNo: '', koc: '', secenekler: [], secilen: null, meet: '', izin: false, bekleyen: 'Ders Koçu Rehberi', saat: 5, acildi: '18 Eki', on: null, son: null, rapor: '' },
-      { id: 'D-0002', grup: 'E10', ogr: 'Ahmet', sinif: '10', ders: 'Mathematics', kurs: 'Mathematics 20-1', konu: 'Quadratic Functions', seviye: 'Kısmen', zaman: '2 hafta içinde', not: 'Faktörlemeyi yapıyor, grafikte tepe noktasını bulamıyor. Sınav 6 Kasım.', acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Son onay', kocNo: '1', koc: 'Yusuf', secenekler: [], secilen: { metin: 'Salı 21 Ekim · 17:00 · 60 dk · Online', gecti: false }, meet: '', izin: true, bekleyen: 'Ders Koçu Rehberi', saat: 3, acildi: '17 Eki', on: null, son: null, rapor: '' , gecmis: [{ z: '2026-10-19T15:02:00', kim: 'Örnek Mentor', ne: 'Talep açıldı' }, { z: '2026-10-19T18:40:00', kim: 'Örnek Rehber', ne: 'Koç atandı: Meryem' }, { z: '2026-10-20T09:15:00', kim: 'Meryem', ne: '3 saat önerildi' }] },
-      { id: 'D-0004', grup: 'E10', ogr: 'Mehmet', sinif: '10', ders: 'Physics', kurs: 'Physics 20', konu: 'Kinematics', seviye: 'Pratik lazım', zaman: '', not: '', acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Saat seçimi', kocNo: '2', koc: 'Meryem', secenekler: [{ metin: 'Perşembe 23 Ekim · 19:30 · 60 dk · KM Daire 5' }, { metin: 'Cumartesi 25 Ekim · 11:00 · 60 dk · Online' }], secilen: null, meet: '', izin: false, bekleyen: 'Veli', saat: 52, acildi: '16 Eki', on: null, son: null, rapor: '', link: 'https://atic-sudo.github.io/rh-nc868sx/?d=D-0004.v.ornek' },
-      { id: 'D-0005', grup: 'E10', ogr: 'Ali', sinif: '12', ders: 'Chemistry', kurs: 'Chemistry 20', konu: 'Stoichiometry', seviye: '', zaman: '', not: '', acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Planlandı', kocNo: '1', koc: 'Yusuf', secenekler: [], secilen: { metin: 'Cuma 17 Ekim · 18:00 · 60 dk · Online', gecti: true }, meet: 'https://meet.google.com/abc-defg-hij', izin: true, bekleyen: 'Rapor (ders koçu)', saat: 30, acildi: '12 Eki', on: null, son: null, rapor: '' },
-      { id: 'D-0006', grup: 'E10', ogr: 'Yusuf', sinif: '10', ders: 'Mathematics', kurs: 'Mathematics 10C', konu: 'Trigonometry', seviye: '', zaman: '', not: '', acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Saat önerisi', kocNo: '1', koc: 'Yusuf', secenekler: [], secilen: null, meet: '', izin: true, bekleyen: 'Ders koçu', saat: 6, acildi: '18 Eki', on: null, son: null, rapor: '' },
-      { id: 'D-0001', grup: 'E10', ogr: 'Ömer', sinif: '9', ders: 'English Language Arts', kurs: 'ELA 10-1', konu: 'Essay Writing', seviye: '', zaman: '', not: '', acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Tamamlandı', kocNo: '2', koc: 'Meryem', secenekler: [], secilen: { metin: 'Cumartesi 11 Ekim · 11:00 · 90 dk · KM Daire 6', gecti: true }, meet: '', izin: true, bekleyen: '', saat: 120, acildi: '6 Eki', on: 40, son: 75, rapor: 'Paragraf yapısı oturdu; tez cümlesinde pratik lazım.' }];
+      { id: 'D-0003', grup: 'E11', ogr: 'Elif', sinif: '11', ders: 'Biology', kurs: 'Biology 20', konu: 'Ecosystems', seviye: 'Kısmen', zaman: 'Bu hafta', not: 'Sınav 30 Ekim.', acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Koç ataması', kocNo: '', koc: '', secenekler: [], secilen: null, meet: '', izin: false, bekleyen: 'Ders Koçu Rehberi', saat: 5, acildi: '18 Eki', on: null, son: null, rapor: '' },
+      { id: 'D-0002', grup: 'E10', ogr: 'Ahmet', sinif: '10', ders: 'Mathematics', kurs: 'Mathematics 20-1', konu: 'Quadratic Functions', seviye: 'Kısmen', zaman: '2 hafta içinde', not: 'Faktörlemeyi yapıyor, grafikte tepe noktasını bulamıyor. Sınav 6 Kasım.', acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Son onay', kocNo: '1', koc: 'Yusuf', secenekler: [], secilen: { metin: 'Salı 21 Ekim · 17:00 · 60 dk · Online', gecti: false }, meet: '', izin: true, bekleyen: 'Ders Koçu Rehberi', saat: 3, acildi: '17 Eki', on: null, son: null, rapor: '' , gecmis: [{ z: '2026-10-19T15:02:00', kim: 'Örnek Mentör', ne: 'Talep açıldı' }, { z: '2026-10-19T18:40:00', kim: 'Örnek Rehber', ne: 'Koç atandı: Meryem' }, { z: '2026-10-20T09:15:00', kim: 'Meryem', ne: '3 saat önerildi' }] },
+      { id: 'D-0004', grup: 'E10', ogr: 'Mehmet', sinif: '10', ders: 'Physics', kurs: 'Physics 20', konu: 'Kinematics', seviye: 'Pratik lazım', zaman: '', not: '', acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Saat seçimi', kocNo: '2', koc: 'Meryem', secenekler: [{ metin: 'Perşembe 23 Ekim · 19:30 · 60 dk · KM Daire 5' }, { metin: 'Cumartesi 25 Ekim · 11:00 · 60 dk · Online' }], secilen: null, meet: '', izin: false, bekleyen: 'Veli', saat: 52, acildi: '16 Eki', on: null, son: null, rapor: '', link: 'https://atic-sudo.github.io/rh-nc868sx/?d=D-0004.v.ornek' },
+      { id: 'D-0005', grup: 'E10', ogr: 'Ali', sinif: '12', ders: 'Chemistry', kurs: 'Chemistry 20', konu: 'Stoichiometry', seviye: '', zaman: '', not: '', acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Planlandı', kocNo: '1', koc: 'Yusuf', secenekler: [], secilen: { metin: 'Cuma 17 Ekim · 18:00 · 60 dk · Online', gecti: true }, meet: 'https://meet.google.com/abc-defg-hij', izin: true, bekleyen: 'Rapor (ders koçu)', saat: 30, acildi: '12 Eki', on: null, son: null, rapor: '' },
+      { id: 'D-0006', grup: 'E10', ogr: 'Yusuf', sinif: '10', ders: 'Mathematics', kurs: 'Mathematics 10C', konu: 'Trigonometry', seviye: '', zaman: '', not: '', acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Saat önerisi', kocNo: '1', koc: 'Yusuf', secenekler: [], secilen: null, meet: '', izin: true, bekleyen: 'Ders koçu', saat: 6, acildi: '18 Eki', on: null, son: null, rapor: '' },
+      { id: 'D-0001', grup: 'E10', ogr: 'Ömer', sinif: '9', ders: 'English Language Arts', kurs: 'ELA 10-1', konu: 'Essay Writing', seviye: '', zaman: '', not: '', acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Tamamlandı', kocNo: '2', koc: 'Meryem', secenekler: [], secilen: { metin: 'Cumartesi 11 Ekim · 11:00 · 90 dk · KM Daire 6', gecti: true }, meet: '', izin: true, bekleyen: '', saat: 120, acildi: '6 Eki', on: 40, son: 75, rapor: 'Paragraf yapısı oturdu; tez cümlesinde pratik lazım.' }];
     const koc = DEMO_KOC, mentor = DEMO_MENTOR;
     const liste = koc ? demoDers.filter(function (t) { return t.kocNo === '1'; }) : mentor ? demoDers.filter(function (t) { return t.grup === 'E10'; }) : demoDers;
     const yon = !koc && !mentor && !/rol=mesul/.test(location.search);
@@ -6966,7 +6987,7 @@
         { no: '7', ad: 'Zehra', tur: 'Üniversiteli', dersler: ['Matematik', 'Kimya'], kapasite: 3, aktif: true, yuk: 1, eposta: true, taraf: 'K' },
         { no: '8', ad: 'İbrahim', tur: 'Dışarıdan', dersler: ['Fizik'], kapasite: 2, aktif: true, yuk: 0, eposta: true, taraf: '' },
         { no: '2', ad: 'Meryem', tur: 'Üniversiteli', dersler: ['Biyoloji', 'Kimya', 'İngilizce'], kapasite: 3, aktif: true, yuk: 1, eposta: true, taraf: 'E' },
-        { no: '3', ad: 'Hasan', tur: 'Liseli', dersler: ['Matematik'], kapasite: 2, aktif: true, yuk: 0, eposta: true, grup: 'E12', ekleyen: 'Örnek Mentor' }].concat(demoAday.map(function (c) { return Object.assign({ onay: yon, taraf: c.grup ? 'E' : '' }, c); })).filter(function (c) { return !yon || c.taraf !== 'K'; }),   // demo Ders Koçu Rehberi E tarafında: K koçları görmez
+        { no: '3', ad: 'Hasan', tur: 'Liseli', dersler: ['Matematik'], kapasite: 2, aktif: true, yuk: 0, eposta: true, grup: 'E12', ekleyen: 'Örnek Mentör' }].concat(demoAday.map(function (c) { return Object.assign({ onay: yon, taraf: c.grup ? 'E' : '' }, c); })).filter(function (c) { return !yon || c.taraf !== 'K'; }),   // demo Ders Koçu Rehberi E tarafında: K koçları görmez
       gruplar: koc || mentor ? undefined : ['E9', 'E10', 'E11', 'E12'],
       okul: koc ? undefined : (function () { const o = { E10: { toplam: 6, eksik: ['Mehmet', 'Yusuf'], dolduran: [
           { ad: 'Ahmet', sinif: '10', okul: 'Örnek High School', d1: 'Math 10C\nScience 10\nELA 10-1\nSocial 10-1', d2: 'Physics 20\nCALM\nPE 10', not: '' },
@@ -6980,7 +7001,7 @@
       tablo: koc || mentor ? undefined : '#', ben: koc ? { ad: 'Yusuf', dersler: ['Matematik', 'Fizik'], kapasite: 3, yuk: 3 } : undefined };
   }
   function DEMO_DERS_ISLEM(g) {
-    if (g.islem === 'dersKocAday') demoAday.push({ no: String(6 + demoAday.length), ad: g.kim === '__ben' ? 'Örnek Mentor' : g.kim, tur: 'Liseli', dersler: g.dersler.split('|'), kapasite: 3, aktif: false, aday: true, yuk: 0, eposta: !!g.eposta, grup: g.grup, ekleyen: 'Örnek Mentor' });
+    if (g.islem === 'dersKocAday') demoAday.push({ no: String(6 + demoAday.length), ad: g.kim === '__ben' ? 'Örnek Mentör' : g.kim, tur: 'Liseli', dersler: g.dersler.split('|'), kapasite: 3, aktif: false, aday: true, yuk: 0, eposta: !!g.eposta, grup: g.grup, ekleyen: 'Örnek Mentör' });
     if (g.islem === 'okulMentor') { alert('Demo: kaydedilmedi.'); }
     if (g.islem === 'dersKocOnay') demoAday.forEach(function (c) { if (c.no === g.no) { c.aday = false; c.aktif = g.karar === 'evet'; } });
     const t = (demoDers || []).filter(function (x) { return x.id === g.id; })[0], s = DEMO_DERS();
@@ -6990,13 +7011,13 @@
                     dersGeriSaat: 'Ders koçundan yeni saat istendi.', dersLink: 'Link kaydedildi; davet güncellendi.' }[g.islem];
     const yeni = { dersAta: 'Saat önerisi', dersOnay: 'Planlandı', dersSaat: 'Saat seçimi', dersRapor: 'Tamamlandı', dersIptal: 'İptal', dersMentorSecim: 'Son onay', dersGeriSaat: 'Saat önerisi', dersVeliAtla: 'Planlandı' }[g.islem];
     if (t && yeni) { t.durum = yeni; t.saat = 0; t.bekleyen = ''; if (g.islem === 'dersRapor') t.rapor = g.not; }
-    if (g.islem === 'dersTalep') demoDers.unshift({ id: 'D-0007', grup: 'E10', ogr: g.ogrenci, sinif: g.sinif, ders: g.ders, kurs: g.kurs, konu: g.konu, seviye: g.seviye, zaman: g.zaman, not: g.not, acan: 'Örnek Mentor', mentor: 'Örnek Mentor', durum: 'Koç ataması', kocNo: '', koc: '', secenekler: [], secilen: null, meet: '', izin: false, bekleyen: 'Ders Koçu Rehberi', saat: 0, acildi: '18 Eki', on: null, son: null, rapor: '' });
+    if (g.islem === 'dersTalep') demoDers.unshift({ id: 'D-0007', grup: 'E10', ogr: g.ogrenci, sinif: g.sinif, ders: g.ders, kurs: g.kurs, konu: g.konu, seviye: g.seviye, zaman: g.zaman, not: g.not, acan: 'Örnek Mentör', mentor: 'Örnek Mentör', durum: 'Koç ataması', kocNo: '', koc: '', secenekler: [], secilen: null, meet: '', izin: false, bekleyen: 'Ders Koçu Rehberi', saat: 0, acildi: '18 Eki', on: null, son: null, rapor: '' });
     s.talepler = DEMO_DERS().talepler;
     s.bilgi = bilgi || '';
     return s;
   }
   function DEMO_SECIM() {
-    return { ok: true, rol: DERS_LINK[2], ogr: 'Mehmet', ders: 'Physics 20 · Kinematics', koc: 'Meryem', kocTur: 'Üniversiteli', mentor: 'Örnek Mentor',
+    return { ok: true, rol: DERS_LINK[2], ogr: 'Mehmet', ders: 'Physics 20 · Kinematics', koc: 'Meryem', kocTur: 'Üniversiteli', mentor: 'Örnek Mentör',
              acik: true, durum: DERS_LINK[2] === 'v' ? 'Veli onayı' : 'Saat seçimi', veliOnay: DERS_LINK[2] !== 'v',
              secenekler: [{ metin: 'Perşembe 23 Ekim · 19:30 · 60 dk · KM Daire 5' }, { metin: 'Cumartesi 25 Ekim · 11:00 · 60 dk · Online' }], secilen: 'Cumartesi 25 Ekim · 11:00 · 60 dk · Online' };
   }
