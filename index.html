@@ -1747,7 +1747,7 @@
     // 4. Kısayollar
     ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', alt: 'Size verilenler · ekip görevleri · görev / karar ekle', url: '#', tikla: function () { gorevlerAc(); } }));
     const okT = (s.ekibim || []).reduce(function (a, g) { if (g.okuma) { a.o += g.okuma.okuyan; a.t += g.okuma.toplam; } return a; }, { o: 0, t: 0 });
-    if (['rehber', 'org'].indexOf(kisiRolu()) >= 0) ic.appendChild(satir({ k: 'mentorG', ikon: 'kisiler', baslik: 'Mentorlarım', alt: 'Gelişim odağı · yol haritası · notlar', url: '#', tikla: mentorGelisimAc }));
+    if (['rehber', 'org'].indexOf(kisiRolu()) >= 0) ic.appendChild(satir({ k: 'mentorG', ikon: 'kisiler', baslik: 'Mentörlerim', alt: 'Gelişim odağı · yol haritası · notlar', url: '#', tikla: mentorGelisimAc }));
     ic.appendChild(satir({ k: 'okuma', ikon: 'kitap', baslik: 'Okuma takibi', url: '#', tikla: okumaTakipAc,
       alt: okT.t ? okT.o + '/' + okT.t + ' öğrenci son iki haftada okudu · kimin okumadığını görün' : 'Öğrenci öğrenci kitap ve sayfa' }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
@@ -1854,7 +1854,7 @@
     ic.appendChild(el('p', { sinif: 'not rp-saat' }, [document.createTextNode('Mentorların Grubum → "Okuma gir" kayıtlarından. ' + (s.saat || '') + ' itibarıyla. '), yen]));
   }
   // ---------- Mentor gelişim dosyası (4 Ara 2026; MentorGelisim.gs) ----------
-  // Rehber/org: Mentorlarım → mentor başına odak · yol haritası · notlar. Mentor: Gelişimim (yol haritası + odak; notları görmez).
+  // Rehber/org: Mentörlerim → mentor başına odak · yol haritası · notlar. Mentor: Gelişimim (yol haritası + odak; notları görmez).
   let mgVeri = null, mgAcik = null;
   function mgTarih(t) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t || ''); return m ? (+m[3]) + ' ' + AYLAR_UZUN[+m[2] - 1] + (m[1] === String(new Date().getFullYear()) ? '' : ' ' + m[1]) : ''; }
   function DEMO_MG() {
@@ -1867,17 +1867,17 @@
     const say = function (d) { d.toplam = 0; d.tamam = 0; d.yol.forEach(function (b) { b.adimlar.forEach(function (a) { d.toplam++; if (a.tamam) d.tamam++; }); }); return d; };
     const mentor = kisiRolu() === 'mentor';
     const hepsi = [
-      say({ ad: 'Örnek Mentor 1', gruplar: ['E10'], odak: { baslik: 'Sohbete hazırlık', metin: 'Konuyu kendi cümleleriyle anlatma; her hafta bir örnek olay hazırlama.', tarih: '2026-11-10', onceki: 'Yoklama ve rapor düzeni' }, yol: yol(true, false, true),
+      say({ ad: 'Örnek Mentör 1', gruplar: ['E10'], odak: { baslik: 'Sohbete hazırlık', metin: 'Konuyu kendi cümleleriyle anlatma; her hafta bir örnek olay hazırlama.', tarih: '2026-11-10', onceki: 'Yoklama ve rapor düzeni' }, yol: yol(true, false, true),
         notlar: [{ tarih: '2026-12-01', metin: 'Bu haftaki sohbeti örnek olayla açmış, öğrenciler daha çok konuşmuş. Devam.', yazan: 'Örnek Rehber' }, { tarih: '2026-11-17', metin: 'Hazırlığı son güne bırakıyor. Perşembe akşamına kadar taslağı paylaşacak.', yazan: 'Örnek Rehber' }] }),
-      say({ ad: 'Örnek Mentor 2', gruplar: ['E11'], odak: { baslik: 'Sessiz öğrencilere ulaşma', metin: '', tarih: '2026-10-20', onceki: '' }, yol: yol(true, true, true), notlar: [{ tarih: '2026-11-24', metin: 'İki sessiz öğrenciyle birebir çay içmiş.', yazan: 'Örnek Rehber' }] }),
-      say({ ad: 'Örnek Mentor 3', gruplar: ['E12'], odak: null, yol: yol(false, false, false), notlar: [] })];
+      say({ ad: 'Örnek Mentör 2', gruplar: ['E11'], odak: { baslik: 'Sessiz öğrencilere ulaşma', metin: '', tarih: '2026-10-20', onceki: '' }, yol: yol(true, true, true), notlar: [{ tarih: '2026-11-24', metin: 'İki sessiz öğrenciyle birebir çay içmiş.', yazan: 'Örnek Rehber' }] }),
+      say({ ad: 'Örnek Mentör 3', gruplar: ['E12'], odak: null, yol: yol(false, false, false), notlar: [] })];
     if (mentor) { delete hepsi[0].notlar; return { ok: true, rol: 'mentor', mentorlar: [hepsi[0]] }; }
     return { ok: true, rol: 'rehber', mentorlar: hepsi };
   }
   function mentorGelisimAc() {
     history.pushState({ alt: 'okumaTakip' }, ''); goster('okumaTakip');
     mgAcik = null;
-    $('okumaTakipBaslik').textContent = kisiRolu() === 'mentor' || mentorGozu ? 'Gelişimim' : 'Mentorlarım';
+    $('okumaTakipBaslik').textContent = kisiRolu() === 'mentor' || mentorGozu ? 'Gelişimim' : 'Mentörlerim';
     $('okumaTakipIcerik').innerHTML = '<div class="yukleniyor"></div>';
     mgYukle();
   }
@@ -1920,15 +1920,15 @@
     const d = mgAcik && s.mentorlar.filter(function (m) { return m.ad === mgAcik; })[0];
     if (d) {
       $('okumaTakipBaslik').textContent = d.ad + ' · ' + d.gruplar.join(', ');
-      const don = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: '‹ Mentorlarım' });
+      const don = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: '‹ Mentörlerim' });
       don.onclick = function () { mgAcik = null; mgCiz(); window.scrollTo(0, 0); };
       ic.appendChild(el('p', { style: 'margin:0 4px' }, [don]));
       mgDosyaCiz(ic, d, true);
       return;
     }
-    $('okumaTakipBaslik').textContent = 'Mentorlarım';
-    if (!s.mentorlar.length) { ic.appendChild(el('p', { sinif: 'bos', metin: 'Ekibinizde kayıtlı mentor yok.' })); return; }
-    ic.appendChild(el('div', { sinif: 'hs-baslik', metin: s.mentorlar.length + ' mentor' }));
+    $('okumaTakipBaslik').textContent = 'Mentörlerim';
+    if (!s.mentorlar.length) { ic.appendChild(el('p', { sinif: 'bos', metin: 'Ekibinizde kayıtlı mentör yok.' })); return; }
+    ic.appendChild(el('div', { sinif: 'hs-baslik', metin: s.mentorlar.length + ' mentör' }));
     s.mentorlar.forEach(function (m) {
       const son = (m.notlar || [])[0];
       const kart = el('button', { sinif: 'gorev-kart mg-kart', type: 'button' }, [
@@ -1939,7 +1939,7 @@
       kart.onclick = function () { mgAcik = m.ad; mgCiz(); window.scrollTo(0, 0); };
       ic.appendChild(kart);
     });
-    ic.appendChild(el('p', { sinif: 'not', metin: 'Mentor kendi yol haritasını ve odağını görür. Notları yalnız siz ve organizasyon sorumlusu görür.' }));
+    ic.appendChild(el('p', { sinif: 'not', metin: 'Mentör kendi yol haritasını ve odağını görür. Notları yalnız siz ve organizasyon sorumlusu görür.' }));
   }
   /** Bir mentorun dosyası. yonet = rehber/org (işaretler, odak ve not yazar) */
   function mgDosyaCiz(ic, d, yonet) {
@@ -1950,7 +1950,7 @@
       ok.textContent = '';
       const b = el('input', { type: 'text', sinif: 'gorev-not-girdi', maxlength: '80', placeholder: 'Odak (ör. Sohbete hazırlık)' }), t = el('textarea', { rows: '2', sinif: 'gorev-not-girdi', maxlength: '400', placeholder: 'Kısa açıklama: neyi, nasıl geliştirecek (isteğe bağlı)' });
       if (d.odak) { b.value = d.odak.baslik; t.value = d.odak.metin; }
-      const mesaj = el('p', { sinif: 'not', metin: 'Mentor bu odağı kendi ekranında görür.' });
+      const mesaj = el('p', { sinif: 'not', metin: 'Mentör bu odağı kendi ekranında görür.' });
       const kaydet = el('button', { sinif: 'kucuk sicak', type: 'button', metin: 'Kaydet' }), vazgec = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: 'Vazgeç' });
       vazgec.onclick = mgCiz;
       kaydet.onclick = function () { if (!b.value.trim()) { mesaj.textContent = 'Odağı yazın.'; return; } mgGonder({ islem: 'mgOdak', kim: d.ad, baslik: b.value.trim(), metin: t.value.trim() }, mesaj, kaydet); };
@@ -1963,7 +1963,7 @@
       ok.appendChild(el('div', { sinif: 'gorev-metin', metin: d.odak.baslik }));
       if (d.odak.metin) ok.appendChild(el('div', { sinif: 'gorev-alt' }, [el('span', { metin: d.odak.metin })]));
       ok.appendChild(el('div', { sinif: 'gorev-alt' }, [el('span', { sinif: 'gorev-tarih', metin: mgTarih(d.odak.tarih) + '’dan beri' + (d.odak.onceki ? ' · önceki odak: ' + d.odak.onceki : '') }), degis]));
-    } else ok.appendChild(el('div', { sinif: 'gorev-alt' }, [el('span', { metin: yonet ? 'Henüz belirlenmedi. Mentorla birlikte bir odak seçin.' : 'Henüz belirlenmedi. Rehberinizle birlikte seçeceksiniz.' }), degis]));
+    } else ok.appendChild(el('div', { sinif: 'gorev-alt' }, [el('span', { metin: yonet ? 'Henüz belirlenmedi. Mentörle birlikte bir odak seçin.' : 'Henüz belirlenmedi. Rehberinizle birlikte seçeceksiniz.' }), degis]));
     ic.appendChild(ok);
     // 2. Yol haritası
     ic.appendChild(el('div', { sinif: 'hs-baslik', metin: 'Yol haritası' + (d.toplam ? ' · ' + d.tamam + '/' + d.toplam : '') }));
@@ -1990,7 +1990,7 @@
     ekle.onclick = function () {
       notKutu.textContent = '';
       const t = el('textarea', { rows: '3', sinif: 'gorev-not-girdi', maxlength: '800', placeholder: 'Toplantıda ya da hafta içinde gözlemlediğiniz: iyi giden, üzerinde durulacak, sonraki adım' });
-      const mesaj = el('p', { sinif: 'not', metin: 'Notları yalnız siz ve organizasyon sorumlusu görür; mentor görmez.' });
+      const mesaj = el('p', { sinif: 'not', metin: 'Notları yalnız siz ve organizasyon sorumlusu görür; mentör görmez.' });
       const kaydet = el('button', { sinif: 'kucuk sicak', type: 'button', metin: 'Kaydet' }), vazgec = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: 'Vazgeç' });
       vazgec.onclick = mgCiz;
       kaydet.onclick = function () { if (!t.value.trim()) { mesaj.textContent = 'Notu yazın.'; return; } mgGonder({ islem: 'mgNot', kim: d.ad, metin: t.value.trim() }, mesaj, kaydet); };
@@ -2558,7 +2558,7 @@
       if (/ekran=rapor/.test(location.search)) raporAc();
       if (/ekran=grubum/.test(location.search)) grubumAc();
       if (/ekran=sampiyon/.test(location.search)) sampiyonAc();
-      if (/ekran=mentorG/.test(location.search)) { mentorGelisimAc(); if (/detay/.test(location.search)) setTimeout(function () { mgAcik = 'Örnek Mentor 1'; mgCiz(); if (/notform/.test(location.search)) $('okumaTakipIcerik').querySelector('.kucuk').click(); }, 300); }
+      if (/ekran=mentorG/.test(location.search)) { mentorGelisimAc(); if (/detay/.test(location.search)) setTimeout(function () { mgAcik = 'Örnek Mentör 1'; mgCiz(); if (/notform/.test(location.search)) $('okumaTakipIcerik').querySelector('.kucuk').click(); }, 300); }
       if (/ekran=raporlar/.test(location.search)) raporlarAc();
       if (/ekran=gorevler/.test(location.search)) gorevlerAc();
       if (/ekran=bulusma/.test(location.search)) bulusmaAc();
