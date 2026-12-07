@@ -789,8 +789,8 @@
     .yol-bar span { display: block; height: 100%; border-radius: 99px; background: var(--ana); }
     .yol-alt { color: var(--soluk); font-size: 12px; margin-top: 2px; }
     .yol-acik { background: var(--ikon-zemin); border-radius: 12px; padding: 8px; margin-bottom: 4px; }
-    .yol-yol { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 10.5px; }
-    .yol-yol div { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: .45; }
+    .yol-yol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 2px; margin-bottom: 12px; text-align: center; font-size: 10.5px; }
+    .yol-yol div { display: flex; flex-direction: column; align-items: center; gap: 2px; opacity: .75; }
     .yol-yol div.gecti { opacity: 1; }
     .yol-yol small { color: var(--soluk); font-size: 10px; }
     .okuma-ust { color: var(--yazi); } .okuma-alt { color: var(--soluk); font-size: 13px; }
@@ -1796,16 +1796,16 @@
       ['basamak', 'rozet', 'basladi', 'artis'].forEach(function (t) { (g[t] || []).forEach(function (x) { kim[(x.grup || '') + '|' + x.ad] = true; }); });
       ilDuyuruVeri.sayi = Object.keys(kim).length; ilDuyuruVeri.ayAd = g.ayAd;
       ilDuyuruVeri.basamak = (g.basamak || []).length; ilDuyuruVeri.rozet = (g.rozet || []).length; ilDuyuruVeri.basladi = (g.basladi || []).length;
-      ilDuyuruVeri.kuslar = (g.basamak || []).map(function (x) { return Math.min(6, +x.simdi || 0); }).filter(function (x, i, a) { return x > 0 && a.indexOf(x) === i; }).sort().slice(-3);
+      ilDuyuruVeri.kuslar = (g.basamak || []).map(function (x) { return [Math.min(7, +x.simdi || 0), x.grup || '']; }).filter(function (x, i, a) { return x[0] > 0 && a.map(function (y) { return y[0]; }).indexOf(x[0]) === i; }).sort(function (a, b) { return a[0] - b[0]; }).slice(-3);
     }
     const ic = $('icerik');
     if (!ilDuyuruVeri.sayi || sonVeri !== v || mentorGozu || $('pano').hidden || $('ilDuyuru')) return;
-    const dv = ilDuyuruVeri, kuslar = dv.kuslar.length ? dv.kuslar : [1];
+    const dv = ilDuyuruVeri, kuslar = dv.kuslar.length ? dv.kuslar : [[1, '']];
     const cipler = [[dv.basamak, 'basamak atladı'], [dv.rozet, 'yeni rozet'], [dv.basladi, 'okumaya başladı']].filter(function (c) { return c[0]; })
       .map(function (c) { return el('span', { sinif: 'dy-cip' }, [el('b', { metin: String(c[0]) }), document.createTextNode(' ' + c[1])]); });
     const d = el('button', { sinif: 'il-duyuru', type: 'button', id: 'ilDuyuru' }, [
       el('span', { sinif: 'dy-ust', metin: dv.ayAd + ' ayında okumada ilerleyenler' }),
-      el('span', { sinif: 'dy-sira' }, [el('span', { sinif: 'dy-kuslar' }, kuslar.map(function (k) { return kusIkon(k, 40); })), el('b', { sinif: 'dy-sayi', metin: String(dv.sayi) }),
+      el('span', { sinif: 'dy-sira' }, [el('span', { sinif: 'dy-kuslar' }, kuslar.map(function (k) { return kusIkon(k[0], 40, k[1]); })), el('b', { sinif: 'dy-sayi', metin: String(dv.sayi) }),
         el('span', { sinif: 'dy-alt', metin: 'öğrenci geçen ay\nbir adım ileri gitti' }), ikon('sag')]),
       cipler.length ? el('span', { sinif: 'dy-cipler' }, cipler) : null]);
     d.onclick = function () { depo.yaz('ilerleyenGordu', ilAnahtar()); ilGecen = true; okumaFiltre = 'Şampiyonlar'; okumaTakipAc(); };
@@ -2089,7 +2089,7 @@
     const il = s.ilerleyenler && (s.gosterGecen || ilGecen ? s.ilerleyenler.gecenAy : s.ilerleyenler.buAy);
     if (il && !s.mentor) {
       const bolumler = [
-        ['Basamak atlayanlar', il.basamak || [], function (x) { return YOL_AD[x.once] + ' → ' + YOL_AD[x.simdi]; }, function (x) { return kusIkon(Math.min(6, +x.simdi || 0), 28); }],
+        ['Basamak atlayanlar', il.basamak || [], function (x) { return yolAd(x.once, x.grup) + ' → ' + yolAd(x.simdi, x.grup); }, function (x) { return kusIkon(Math.min(7, +x.simdi || 0), 28, x.grup); }],
         ['Yeni rozet kazananlar', il.rozet || [], function (x) { return x.rozet; }],
         ['Okumaya başlayanlar', il.basladi || [], function (x) { return 'önceki ay 0 → ' + x.sayfa + ' sf'; }],
         ['Grubunun en çok ilerleyeni', il.artis || [], function (x) { return '+' + x.artis + ' sf'; }]
@@ -2118,9 +2118,9 @@
       yg.forEach(function (g) {
         const d = el('div', { sinif: 'gorev-kart' }, [el('div', { sinif: 'gorev-metin', metin: g })]);
         s.yolculuk[g].forEach(function (x) {
-          d.appendChild(el('div', { sinif: 'sp-satir' }, [kusIkon(Math.min(6, +x.sv || 0), 28), el('span', { sinif: 'sp-ad' }, [el('span', { metin: x.ad }),
+          d.appendChild(el('div', { sinif: 'sp-satir' }, [kusIkon(Math.min(7, +x.sv || 0), 28, g), el('span', { sinif: 'sp-ad' }, [el('span', { metin: x.ad }),
             (x.rozetler || []).length ? el('span', {}, x.rozetler.map(function (r) { return el('span', { sinif: 'rp-cip iyi sp-rozet', metin: r }); })) : null]),
-            el('span', { sinif: 'sp-deger', metin: YOL_AD[Math.min(6, +x.sv || 0)] + ' · ' + x.puan + ' puan' })]));
+            el('span', { sinif: 'sp-deger', metin: yolAd(Math.min(7, +x.sv || 0), g) + ' · ' + x.puan + ' puan' })]));
         });
         kap.appendChild(d);
       });
@@ -3754,7 +3754,7 @@
     const kutu = el('div', { sinif: 'okuma' });
     const ust = x.kitap ? '📖 ' + x.kitap + (x.sayfa !== '' ? ' · ' + x.sayfa + (x.toplam ? '/' + x.toplam : '') + ' s' : '') : '📖 Şu an okuduğu kitap yok';
     const alt = [x.biten.length ? x.biten.length + ' kitap bitirdi' : '', x.aySayfa || x.ayDk ? 'bu ay ' + x.aySayfa + ' s · ' + sureMetni(x.ayDk) : ''].filter(String).join(' · ');
-    if (!ayrildi) kutu.appendChild(yolSatiri(x.yol, s.okuma && s.okuma.esik));
+    if (!ayrildi) kutu.appendChild(yolSatiri(x.yol, s.okuma && s.okuma.esik, depo.al('grup') || ''));
     kutu.appendChild(el('div', { sinif: 'okuma-ust', metin: ust }));
     if (alt) kutu.appendChild(el('div', { sinif: 'okuma-alt', metin: alt, title: x.biten.join(', ') }));
     if (ayrildi || saltOkunur()) return kutu;
@@ -3792,28 +3792,35 @@
     return kutu;
   }
 
-  // ----- Okuma yolculuğu: Yumurta → Anka (puan sunucuda: haftalık sayfa eşikleri, haftada en çok 3; biten kitap +2; her Eylül baştan) -----
-  const YOL_AD = ['Yumurta', 'Civciv', 'Serçe', 'Kırlangıç', 'Şahin', 'Kartal', 'Anka'];
-  const YOL_YONE = ['', "Civciv'e", "Serçe'ye", "Kırlangıç'a", "Şahin'e", "Kartal'a", "Anka'ya"];
-  const YOL_PUAN = [0, 3, 10, 20, 35, 55, 80];
-  function kusIkon(sv, boy) { return el('img', { sinif: 'kus', src: 'kus-' + (sv + 1) + '.png', width: String(boy), height: String(boy), alt: YOL_AD[sv] }); }
-  function yolSatiri(y, esik) {
+  // ----- Okuma yolculuğu: Yumurta → Anka kuşu, 8 basamak (puan sunucuda: haftalık sayfa eşikleri, haftada en çok 3; biten kitap +2; her Eylül baştan) -----
+  // 3. ve 4. basamağın kuşu K ve E gruplarında farklı; görseller de ayrı (kus-k-N.png / kus-e-N.png). Ulaşılmamış basamak: karartılmış (-s).
+  const YOL_AD = ['Yumurta', 'Civciv', 'Kızılgerdan', 'Arı kuşu', 'Karga', 'Kartal', 'Baykuş', 'Anka kuşu'];
+  const YOL_AD_E = { 2: 'Kardinal', 3: 'Mavi alakarga' };
+  const YOL_PUAN = [0, 3, 10, 20, 35, 55, 80, 110];
+  function yolErkek(grup) { return String(grup || '').charAt(0) !== 'K'; }
+  function yolAd(sv, grup) { sv = Math.min(7, Math.max(0, +sv || 0)); return (yolErkek(grup) && YOL_AD_E[sv]) || YOL_AD[sv]; }
+  function kusIkon(sv, boy, grup, siluet) {
+    return el('img', { sinif: 'kus', src: 'kus-' + (yolErkek(grup) ? 'e' : 'k') + '-' + (sv + 1) + (siluet ? '-s' : '') + '.png', width: String(boy), height: String(boy), alt: siluet ? 'Sıradaki kuş' : yolAd(sv, grup) });
+  }
+  function yolSatiri(y, esik, grup) {
     y = y || { puan: 0, sv: 0, seri: 0, kitap: 0 };
-    const sv = Math.min(6, Math.max(0, +y.sv || 0)), son = sv === 6;
+    const sv = Math.min(7, Math.max(0, +y.sv || 0)), son = sv === 7, ad = yolAd(sv, grup);
     const yuzde = son ? 100 : Math.round(100 * (y.puan - YOL_PUAN[sv]) / (YOL_PUAN[sv + 1] - YOL_PUAN[sv]));
-    const ikon = el('button', { sinif: 'kus-dugme', type: 'button', 'aria-label': 'Okuma yolculuğu: ' + YOL_AD[sv] + '. Açıklama' }, [kusIkon(sv, 34)]);
+    const ikon = el('button', { sinif: 'kus-dugme', type: 'button', 'aria-label': 'Okuma yolculuğu: ' + ad + '. Açıklama' }, [kusIkon(sv, 34, grup)]);
     const kap = el('div', { sinif: 'yol' }, [ikon, el('div', { sinif: 'yol-orta' }, [
-      el('div', { sinif: 'yol-ust' }, [el('b', { metin: YOL_AD[sv] }), el('span', { sinif: 'yol-puan', metin: y.puan + ' puan' }),
+      el('div', { sinif: 'yol-ust' }, [el('b', { metin: ad }), el('span', { sinif: 'yol-puan', metin: y.puan + ' puan' }),
         y.seri >= 2 ? el('span', { sinif: 'yol-seri', metin: y.seri + ' hafta üst üste' }) : null]),
       el('div', { sinif: 'yol-bar' }, [el('span', { style: 'width:' + Math.max(3, yuzde) + '%' })]),
-      el('div', { sinif: 'yol-alt', metin: son ? 'Yolculuk tamamlandı' : YOL_YONE[sv + 1] + ' ' + (YOL_PUAN[sv + 1] - y.puan) + ' puan' })])]);
+      el('div', { sinif: 'yol-alt', metin: son ? 'Yolculuk tamamlandı' : 'Sıradaki kuşa ' + (YOL_PUAN[sv + 1] - y.puan) + ' puan' })])]);
     const acik = el('div', { sinif: 'yol-acik', hidden: '' });
     const e = esik || [10, 30, 70];
     acik.appendChild(el('div', { sinif: 'yol-yol' }, YOL_AD.map(function (a, i) {
-      return el('div', { sinif: i <= sv ? 'gecti' : '' }, [kusIkon(i, 30), el('span', { metin: a }), el('small', { metin: String(YOL_PUAN[i]) })]);
+      if (i > sv + 1) return null;   // yalnız bir sonraki basamak (karartılmış) görünür; ötesi sürpriz
+      return el('div', { sinif: i <= sv ? 'gecti' : '' }, [kusIkon(i, 30, grup, i > sv), el('span', { metin: i > sv ? '?' : yolAd(i, grup) }), el('small', { metin: String(YOL_PUAN[i]) })]);
     })));
     acik.appendChild(el('p', { sinif: 'not', metin: 'Her hafta okunan sayfaya göre puan: ' + e[0] + ' sayfa 1 puan, ' + e[1] + ' sayfa 2 puan, ' + e[2] + ' sayfa ve üstü 3 puan (haftada en çok 3). Bitirilen her kitap +2 puan. Yolculuk her Eylül baştan başlar.' }));
     ikon.onclick = function (ev) { ev.stopPropagation(); acik.hidden = !acik.hidden; };
+    if (/[?&]demo/.test(location.search) && /yolacik/.test(location.search)) acik.hidden = false;
     return el('div', { sinif: 'yol-kap' }, [kap, acik]);
   }
   const AY_ADI = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
