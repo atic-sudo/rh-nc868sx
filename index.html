@@ -2114,7 +2114,7 @@
     gruplar(s.ay, s.buAy);
     const yg = Object.keys(s.yolculuk || {}).filter(function (g) { return s.yolculuk[g].length; });
     if (yg.length) {
-      kap.appendChild(el('div', { sinif: 'hs-baslik', metin: 'Okuma yolculuğu · bu yıl' }));
+      kap.appendChild(el('div', { sinif: 'hs-baslik', metin: 'Okuma programı · bu yıl' }));
       yg.forEach(function (g) {
         const d = el('div', { sinif: 'gorev-kart' }, [el('div', { sinif: 'gorev-metin', metin: g })]);
         s.yolculuk[g].forEach(function (x) {
@@ -3806,19 +3806,19 @@
     y = y || { puan: 0, sv: 0, seri: 0, kitap: 0 };
     const sv = Math.min(7, Math.max(0, +y.sv || 0)), son = sv === 7, ad = yolAd(sv, grup);
     const yuzde = son ? 100 : Math.round(100 * (y.puan - YOL_PUAN[sv]) / (YOL_PUAN[sv + 1] - YOL_PUAN[sv]));
-    const ikon = el('button', { sinif: 'kus-dugme', type: 'button', 'aria-label': 'Okuma yolculuğu: ' + ad + '. Açıklama' }, [kusIkon(sv, 34, grup)]);
+    const ikon = el('button', { sinif: 'kus-dugme', type: 'button', 'aria-label': 'Okuma programı: ' + ad + '. Açıklama' }, [kusIkon(sv, 34, grup)]);
     const kap = el('div', { sinif: 'yol' }, [ikon, el('div', { sinif: 'yol-orta' }, [
       el('div', { sinif: 'yol-ust' }, [el('b', { metin: ad }), el('span', { sinif: 'yol-puan', metin: y.puan + ' puan' }),
         y.seri >= 2 ? el('span', { sinif: 'yol-seri', metin: y.seri + ' hafta üst üste' }) : null]),
       el('div', { sinif: 'yol-bar' }, [el('span', { style: 'width:' + Math.max(3, yuzde) + '%' })]),
-      el('div', { sinif: 'yol-alt', metin: son ? 'Yolculuk tamamlandı' : 'Sıradaki kuşa ' + (YOL_PUAN[sv + 1] - y.puan) + ' puan' })])]);
+      el('div', { sinif: 'yol-alt', metin: son ? 'Program tamamlandı' : 'Bir sonraki rozete ' + (YOL_PUAN[sv + 1] - y.puan) + ' puan' })])]);
     const acik = el('div', { sinif: 'yol-acik', hidden: '' });
     const e = esik || [10, 30, 70];
     acik.appendChild(el('div', { sinif: 'yol-yol' }, YOL_AD.map(function (a, i) {
       if (i > sv + 1) return null;   // yalnız bir sonraki basamak (karartılmış) görünür; ötesi sürpriz
       return el('div', { sinif: i <= sv ? 'gecti' : '' }, [kusIkon(i, 30, grup, i > sv), el('span', { metin: i > sv ? '?' : yolAd(i, grup) }), el('small', { metin: String(YOL_PUAN[i]) })]);
     })));
-    acik.appendChild(el('p', { sinif: 'not', metin: 'Her hafta okunan sayfaya göre puan: ' + e[0] + ' sayfa 1 puan, ' + e[1] + ' sayfa 2 puan, ' + e[2] + ' sayfa ve üstü 3 puan (haftada en çok 3). Bitirilen her kitap +2 puan. Yolculuk her Eylül baştan başlar.' }));
+    acik.appendChild(el('p', { sinif: 'not', metin: 'Her hafta okunan sayfaya göre puan: ' + e[0] + ' sayfa 1 puan, ' + e[1] + ' sayfa 2 puan, ' + e[2] + ' sayfa ve üstü 3 puan (haftada en çok 3). Bitirilen her kitap +2 puan. Program her Eylül baştan başlar.' }));
     ikon.onclick = function (ev) { ev.stopPropagation(); acik.hidden = !acik.hidden; };
     if (/[?&]demo/.test(location.search) && /yolacik/.test(location.search)) acik.hidden = false;
     return el('div', { sinif: 'yol-kap' }, [kap, acik]);

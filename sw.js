@@ -1,5 +1,5 @@
 // Uygulama kabuğunu önbellekte tutar (hızlı açılış); veri her zaman ağdan gelir.
-const KABUK = 'rehberlik-v131';
+const KABUK = 'rehberlik-v132';
 const DOSYALAR = ['./', 'index.html', 'manifest.webmanifest', 'ikon-192.png', 'ikon-512.png', 'ikon-180.png', 'at.png', 'tesbihat.json', 'kus-k-1.png', 'kus-k-1-s.png', 'kus-k-2.png', 'kus-k-2-s.png', 'kus-k-3.png', 'kus-k-3-s.png', 'kus-k-4.png', 'kus-k-4-s.png', 'kus-k-5.png', 'kus-k-5-s.png', 'kus-k-6.png', 'kus-k-6-s.png', 'kus-k-7.png', 'kus-k-7-s.png', 'kus-k-8.png', 'kus-k-8-s.png', 'kus-e-1.png', 'kus-e-1-s.png', 'kus-e-2.png', 'kus-e-2-s.png', 'kus-e-3.png', 'kus-e-3-s.png', 'kus-e-4.png', 'kus-e-4-s.png', 'kus-e-5.png', 'kus-e-5-s.png', 'kus-e-6.png', 'kus-e-6-s.png', 'kus-e-7.png', 'kus-e-7-s.png', 'kus-e-8.png', 'kus-e-8-s.png'];
 
 self.addEventListener('install', function (e) {
