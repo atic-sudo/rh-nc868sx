@@ -551,6 +551,12 @@
     .dy-kuslar { display: flex; flex: none; } .dy-kuslar > * { margin-left: -12px; border-radius: 99px; box-shadow: 0 0 0 2.5px var(--kart); background: var(--kart); } .dy-kuslar > *:first-child { margin-left: 0; }
     .dy-sayi { font-size: 34px; font-weight: 800; color: var(--ana); line-height: 1; } .dy-alt { flex: 1; min-width: 0; font-size: 13px; color: var(--soluk); line-height: 1.3; white-space: pre-line; }
     .dy-cipler { display: flex; flex-wrap: wrap; gap: 6px; } .dy-cip { font-size: 12.5px; padding: 4px 10px; border-radius: 99px; background: var(--rozet); color: var(--rozet-yazi); }
+    .mg-kart { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: var(--yazi); cursor: pointer; -webkit-appearance: none; appearance: none; }
+    .mg-kart .okt-ust svg { width: 18px; height: 18px; color: var(--soluk); flex: none; }
+    .mg-adim { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 0; min-height: 44px; background: none; border: 0; border-top: 1px solid var(--cizgi); border-radius: 0;
+      text-align: left; font: inherit; font-size: 15px; color: var(--yazi); -webkit-appearance: none; appearance: none; }
+    .gorev-metin + .mg-adim { border-top: 0; } button.mg-adim { cursor: pointer; } button.mg-adim:disabled { opacity: .5; } .mg-adim .sp-ad { text-align: left; }
+    .mg-isaret { flex: none; border: 1.5px solid var(--cizgi); background: transparent; } .mg-isaret.tamam { border-color: transparent; background: var(--rozet); color: var(--rozet-yazi); } .mg-isaret svg { width: 14px; height: 14px; }
     .bilgi.uyari { background: var(--rapor-zemin); border-color: var(--rapor-cizgi); color: var(--rapor-baslik); }
     /* Kaydırmalı kart: ön yüz sola kayınca arkadaki işlem düğmesi görünür */
     .kaydir { position: relative; overflow: hidden; border-radius: 16px; margin-bottom: 8px; }
