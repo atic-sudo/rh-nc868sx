@@ -260,6 +260,16 @@
     .kp-sira span small { display: block; font-size: 12px; font-weight: 400; color: var(--soluk); }
     .kp-sira em { font-style: normal; font-weight: 700; color: var(--ana); }
     .kp-bas { font-size: 15px; font-weight: 700; margin: 14px 0 8px; }
+    .kp-prog { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 4px 12px; margin-bottom: 12px; }
+    .kp-ps { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; border-top: 1px solid var(--cizgi); font-size: 15px; }
+    .kp-ps:first-child { border-top: 0; }
+    .kp-ps time { flex: none; width: 46px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--soluk); font-size: 13.5px; }
+    .kp-ps i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--r-diger); transform: translateY(-1px); }
+    .kp-ps span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .kp-ps.ibadet i { background: var(--r-rehberlik); } .kp-ps.sohbet i { background: var(--r-e-yat); } .kp-ps.kitapS i { background: var(--r-kamp); } .kp-ps.etkinlik i { background: var(--r-ortak); }
+    .kp-ps.etkinlik span { font-weight: 600; }
+    .kp-ps.yemek span { color: var(--soluk); }
+    .kp-ps.su { background: var(--kamp-zemin); margin: 0 -12px; padding-left: 12px; padding-right: 12px; }
     /* Öncelik kartı: parlak üst kenar + derin gölge */
     a.satir.oncelik { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 2px 4px rgba(20, 50, 43, .22), 0 18px 34px rgba(31, 66, 57, .34); }
     a.satir.oncelik .ikon-kutu { background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .10)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 6px rgba(0, 0, 0, .18); border-radius: 14px; }
@@ -2828,10 +2838,11 @@
     gunler: ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'],
     sira: [{ g: 'E11', ad: 'Örnek Öğrenci 5', p: 71, alt: 'Lise' }, { g: 'E10', ad: 'Örnek Öğrenci 2', p: 58, alt: 'Lise' }, { g: 'E8', ad: 'Örnek Öğrenci 1', p: 44, alt: 'Ortaokul' },
       { g: 'Mentör', ad: 'Örnek Mentör', p: 62, alt: 'Mentörler ve rehberler' }, { g: 'Mentör', ad: 'Örnek Rehber', p: 55, alt: 'Mentörler ve rehberler' }],
-    ben: { ad: 'Örnek Rehber', gun: {} } };
+    ben: { ad: 'Örnek Rehber', gun: {} },
+    program: [["2026-12-24", "16:30", "Giriş ve yerleşme"], ["2026-12-24", "17:30", "Akşam namazı + tesbihat"], ["2026-12-24", "18:00", "Akşam yemeği"], ["2026-12-24", "19:30", "Açılış: kamp kuralları ve çetelelerin dağıtımı"], ["2026-12-24", "20:00", "Kitap okuma"], ["2026-12-24", "21:00", "Yatsı namazı + tesbihat"], ["2026-12-24", "21:30", "Halı saha maçı"], ["2026-12-24", "22:45", "Zikir saati"], ["2026-12-24", "23:15", "Uyuma"], ["2026-12-25", "06:45", "Teheccüd, hacet namazı, dua"], ["2026-12-25", "07:30", "Sabah namazı + tesbihat + zikir"], ["2026-12-25", "08:30", "Kahvaltı"], ["2026-12-25", "09:30", "Duha namazı + Cevşen"], ["2026-12-25", "10:00", "Kitap okuma"], ["2026-12-25", "11:30", "Çay ikramı"], ["2026-12-25", "12:00", "Sohbet"], ["2026-12-25", "13:30", "Cuma namazı + tesbihat + zikir"], ["2026-12-25", "14:30", "Kur’an dersi"], ["2026-12-25", "15:15", "Münazara"], ["2026-12-25", "16:00", "İkindi namazı + tesbihat"], ["2026-12-25", "16:30", "Kitap saati"], ["2026-12-25", "17:30", "Akşam namazı + tesbihat"], ["2026-12-25", "18:00", "Akşam yemeği ve çay saati"], ["2026-12-25", "19:30", "Sohbet: gelecek ve kişisel hedefler"], ["2026-12-25", "20:15", "Bowling"], ["2026-12-25", "21:30", "Yatsı namazı + tesbihat"], ["2026-12-25", "22:00", "Halı saha maçı"], ["2026-12-25", "23:00", "Eğlence: vampir-köylü, board games, PlayStation"], ["2026-12-25", "23:45", "Uyuma"], ["2026-12-26", "06:45", "Teheccüd, hacet namazı, dua"], ["2026-12-26", "07:30", "Sabah namazı + tesbihat + zikir"], ["2026-12-26", "08:30", "Kahvaltı"], ["2026-12-26", "09:30", "Duha namazı + Cevşen"], ["2026-12-26", "10:00", "Kitap okuma"], ["2026-12-26", "11:30", "Çay ikramı"], ["2026-12-26", "12:00", "Sohbet"], ["2026-12-26", "13:30", "Öğle namazı + tesbihat + zikir"], ["2026-12-26", "14:30", "Kur’an dersi"], ["2026-12-26", "15:15", "Mühendislik yarışması: köprü, kule, yük taşıyan yapı"], ["2026-12-26", "16:00", "İkindi namazı + tesbihat"], ["2026-12-26", "16:30", "Kitap saati"], ["2026-12-26", "17:30", "Akşam namazı + tesbihat"], ["2026-12-26", "18:00", "Akşam yemeği ve çay saati"], ["2026-12-26", "19:30", "Halı saha maçı"], ["2026-12-26", "21:00", "Yatsı namazı + tesbihat"], ["2026-12-26", "21:30", "Film akşamı"], ["2026-12-26", "23:15", "Film üzerine sohbet"], ["2026-12-26", "23:45", "Uyuma"], ["2026-12-27", "06:45", "Teheccüd, hacet namazı, dua"], ["2026-12-27", "07:30", "Sabah namazı + tesbihat + zikir"], ["2026-12-27", "08:30", "Kahvaltı"], ["2026-12-27", "09:30", "Duha namazı + Cevşen"], ["2026-12-27", "10:00", "Botanik bahçesinde bilgi yarışması"], ["2026-12-27", "11:00", "Kapanış: sıralama ve hediyeler"], ["2026-12-27", "12:00", "Temizlik ve toplanma"], ["2026-12-27", "13:00", "Öğle namazı + tesbihat"], ["2026-12-27", "13:30", "Çıkış"]] };
   DEMO_KAMP.liste.forEach(function (o) { o.gun = {}; });
   DEMO_KAMP.liste[1].gun['2026-12-24'] = { p: 31, v: { n: [1, 1, 1, 1, 1], th: 0, ev: 1, t: [1, 1, 0, 1, 1], cv: 10, z: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ku: 12, so: 1, ki: 60, dv: 5 } };
-  if (DEMO && /[?&]kampac\b/.test(location.search)) setTimeout(function () { const m = /kampac=(\w+)/.exec(location.search); if (m) kampSekme = m[1]; kampAc(); if (/kampform/.test(location.search)) setTimeout(function () { const b = document.querySelector('#kampIcerik .kp-dg button'); if (b) b.click(); }, 200); }, 700);   // ekran görüntüsü kancası
+  if (DEMO && /[?&]kampac\b/.test(location.search)) setTimeout(function () { const m = /kampac=(\w+)/.exec(location.search); if (m) kampSekme = m[1]; const mg = /kampgun=([\d-]+)/.exec(location.search); if (mg) kampGun = mg[1]; kampAc(); if (/kampform/.test(location.search)) setTimeout(function () { const b = document.querySelector('#kampIcerik .kp-dg button'); if (b) b.click(); }, 200); }, 700);   // ekran görüntüsü kancası
   const KAMP_VAKIT = ['Sabah', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], KAMP_GUN_AD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
   // Zikir listesi: K Lise'nin günlük çetelesinden (her biri 1 puan). Sıra sunucudaki kayıtla aynı kalmalı (dizi sırasıyla saklanır).
   const KAMP_ZIKIR = ['Yâ Latîf (129)', 'Yâ Nûr (256)', 'Yâ Kuddûs (174)', 'Salavat (100)', 'Besmele (100)', 'Estağfirullah el-azîm (100)', 'Elhamdülillah (100)',
@@ -2928,6 +2939,36 @@
     sag.appendChild(vaz); sag.appendChild(kay); son.appendChild(toplam); son.appendChild(sag); f.appendChild(son); guncelle();
     return f;
   }
+  function kampGunSecici(ic, s) {
+    const gunler = s.gunler || [], bugun = new Date().toLocaleDateString('en-CA');
+    if (gunler.indexOf(kampGun) < 0) kampGun = gunler.indexOf(bugun) >= 0 ? bugun : gunler[0];
+    const fl = el('div', { sinif: 'kp-fl' });
+    gunler.forEach(function (g) {
+      const d = new Date(g + 'T12:00:00'), b = el('button', { type: 'button', sinif: kampGun === g ? 'secili' : '', metin: d.getDate() + ' ' + KAMP_GUN_AD[d.getDay()] });
+      b.addEventListener('click', function () { kampGun = g; kampAcik = ''; kampCiz(); }); fl.appendChild(b);
+    });
+    ic.appendChild(fl);
+  }
+  /** Etkinliğin türü ada bakılarak bulunur (renkli nokta için): ibadet · sohbet · okuma · yemek · etkinlik */
+  function kampTur(ad) {
+    const a = ad.toLocaleLowerCase('tr');
+    return /namaz|tehecc|zikir|cevşen|tesbihat|dua\b/.test(a) ? 'ibadet' : /sohbet|kur.an dersi|açılış|kapanış/.test(a) ? 'sohbet' : /kitap|okuma/.test(a) ? 'kitapS'
+      : /yeme|kahvalt|çay|uyuma|giriş|çıkış|temizlik/.test(a) ? 'yemek' : 'etkinlik';
+  }
+  function kampProgramCiz(ic, s) {
+    kampGunSecici(ic, s);
+    const p = (s.program || []).filter(function (r) { return r[0] === kampGun; });
+    if (!p.length) { ic.appendChild(el('p', { sinif: 'not', metin: 'Bu gün için program girilmemiş.' })); return; }
+    const simdi = new Date(), bugun = simdi.toLocaleDateString('en-CA') === kampGun, dk = simdi.getHours() * 60 + simdi.getMinutes();
+    const bas = p.map(function (r) { const m = /^(\d{1,2}):(\d{2})/.exec(r[1]); return m ? +m[1] * 60 + +m[2] : -1; });
+    const kutu = el('div', { sinif: 'kp-prog' });
+    p.forEach(function (r, i) {
+      const su = bugun && bas[i] >= 0 && dk >= bas[i] && (i + 1 >= p.length || bas[i + 1] < 0 || dk < bas[i + 1]);
+      kutu.appendChild(el('div', { sinif: 'kp-ps ' + kampTur(r[2]) + (su ? ' su' : '') }, [el('time', { metin: r[1] }), el('i', {}), el('span', { metin: r[2] })]));
+    });
+    ic.appendChild(kutu);
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Program değişirse rehber “Kış Kampı 2026” tablosundaki Program sayfasından günceller.' }));
+  }
   function kampSiraCiz(ic, s) {
     const sira = s.sira || [];
     ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Kamp boyunca toplanan puan. Yalnızca mentörler ve rehberler görür; hediyeler kamp sonunda verilecek.' }));
@@ -2978,7 +3019,7 @@
     ic.appendChild(bar);
     if (kampSekme === 'gunluk') { kampGunlukCiz(ic, s); return; }
     if (kampSekme === 'sira') { kampSiraCiz(ic, s); return; }
-    if (kampSekme === 'program') { ic.appendChild(el('p', { sinif: 'not', metin: 'Kamp programı yakında buraya eklenecek.' })); return; }
+    if (kampSekme === 'program') { kampProgramCiz(ic, s); return; }
     const L = s.liste, say = function (f) { return L.filter(f).length; }, gelen = L.filter(function (o) { return o.cevap === 'e'; });
     const oz = el('div', { sinif: 'kp-oz' });
     [[gelen.length, 'Katılıyor'], [say(function (o) { return o.cevap === 'h'; }), 'Katılamıyor'], [say(function (o) { return !o.cevap; }), 'Cevap yok']].forEach(function (x) {
