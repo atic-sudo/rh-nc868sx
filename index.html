@@ -227,7 +227,14 @@
     .kp-bl ol, .kp-bl ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.45; }
     .kp-bl li { margin-bottom: 5px; }
     .kp-bl li:last-child { margin-bottom: 0; }
-    .kp-vd { display: block; text-decoration: none; color: inherit; padding: 10px 0; border-top: 1px solid var(--cizgi); font-size: 14px; line-height: 1.4; }
+    .kp-vd a { display: block; text-decoration: none; color: inherit; }
+    .kp-sr { margin-top: 8px; }
+    .kp-sr summary { cursor: pointer; font-weight: 600; color: var(--i-kamp); padding: 4px 0; }
+    .kp-sr p { margin: 10px 0 0; font-weight: 600; }
+    .kp-sr small { display: block; color: var(--soluk); }
+    .kp-sr ol { margin-top: 4px; }
+    .kp-sr li.dogru { font-weight: 700; color: var(--yesil); }
+    .kp-vd { padding: 10px 0; border-top: 1px solid var(--cizgi); font-size: 14px; line-height: 1.4; }
     .kp-bl h4 + .kp-vd { border-top: 0; padding-top: 0; }
     .kp-vd:last-child { padding-bottom: 0; }
     .kp-vd b { display: block; color: var(--i-kamp); }
@@ -3077,8 +3084,19 @@
       const k = el('div', { sinif: 'kp-bl' });
       k.appendChild(el('h4', { metin: 'Bir Nefes videoları' }));
       b.videolar.forEach(function (vd, i) {
-        const a = el('a', { sinif: 'kp-vd', href: vd.url, target: '_blank', rel: 'noopener' });
-        a.appendChild(el('b', { metin: (i + 1) + '. ' + vd.ad + ' · Bir Nefes ' + vd.no + ' ▸' })); a.appendChild(el('span', { metin: vd.ozet })); a.appendChild(el('q', { metin: vd.soz })); k.appendChild(a);
+        const kap = el('div', { sinif: 'kp-vd' }), a = el('a', { href: vd.url, target: '_blank', rel: 'noopener' });
+        a.appendChild(el('b', { metin: (i + 1) + '. ' + vd.ad + ' · Bir Nefes ' + vd.no + ' ▸' })); a.appendChild(el('span', { metin: vd.ozet })); a.appendChild(el('q', { metin: vd.soz })); kap.appendChild(a);
+        if ((vd.sorular || []).length) {   // Kahoot soruları: kapalı gelir, mentör açar; doğru şık işaretli
+          const dt = el('details', { sinif: 'kp-sr' }); dt.appendChild(el('summary', { metin: 'Sorular (' + vd.sorular.length + ')' }));
+          vd.sorular.forEach(function (q, j) {
+            dt.appendChild(el('p', { metin: (j + 1) + '. ' + q.s })); dt.appendChild(el('small', { metin: q.si }));
+            const ol = el('ol', { type: 'a' });
+            q.sec.forEach(function (x, n) { ol.appendChild(el('li', { sinif: n === q.c ? 'dogru' : '', metin: x + ' / ' + q.seci[n] + (n === q.c ? ' ✓' : '') })); });
+            dt.appendChild(ol);
+          });
+          kap.appendChild(dt);
+        }
+        k.appendChild(kap);
       });
       ic.appendChild(k);
     }
