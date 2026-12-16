@@ -191,6 +191,7 @@
       --i-prog: linear-gradient(150deg, #f6e0d6, #ecc8b8); --i-prog-c: #9a4a2c;
       --i-okuma: linear-gradient(150deg, #f6eecf, #eadfb2); --i-okuma-c: #7a6216;
       --i-ders: linear-gradient(150deg, #d6ebe8, #bcdcd8); --i-ders-c: #2a6a66;
+      --i-kamp: linear-gradient(150deg, #e4e1f2, #cfc9e8); --i-kamp-c: #4f4687; --kamp-zemin: #f3f1fa; --kamp-cizgi: #dcd7ee;
       --i-golge: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(20, 45, 38, .06), 0 2px 5px rgba(20, 45, 38, .10);
     }
     @media (prefers-color-scheme: dark) { :root {
@@ -201,6 +202,7 @@
       --i-gorev: linear-gradient(150deg, #2f4630, #263a28); --i-gorev-c: #a9d6a0; --i-gundem: linear-gradient(150deg, #27384d, #1f2e40); --i-gundem-c: #a3c4ec;
       --i-grubum: linear-gradient(150deg, #46432e, #393626); --i-grubum-c: #ddd49a; --i-prog: linear-gradient(150deg, #4e3529, #402b21); --i-prog-c: #f0b99c;
       --i-okuma: linear-gradient(150deg, #4a4326, #3c361f); --i-okuma-c: #ead789; --i-ders: linear-gradient(150deg, #24423f, #1c3634); --i-ders-c: #92d6cf;
+        --i-kamp: linear-gradient(150deg, #37325a, #2c2849); --i-kamp-c: #c3bbf0; --kamp-zemin: #26233a; --kamp-cizgi: #3a3558;
       --i-golge: inset 0 1px 0 rgba(255, 255, 255, .10), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 2px 5px rgba(0, 0, 0, .30);
     } }
     /* Kartlar */
@@ -215,6 +217,49 @@
     #pano a.satir[data-k="bulusma"] .ikon-kutu, #pano a.satir[data-k="yatili"] .ikon-kutu, #pano a.satir[data-k="rapor"]:not(.oncelik) .ikon-kutu { background: var(--i-prog); color: var(--i-prog-c); }
     #pano a.satir[data-k="sampiyon"] .ikon-kutu, #pano a.satir[data-k="okuma"] .ikon-kutu { background: var(--i-okuma); color: var(--i-okuma-c); }
     #pano a.satir[data-k="ders"] .ikon-kutu { background: var(--i-ders); color: var(--i-ders-c); }
+    /* 15 Ara: Kış Kampı — geçici modül, ana ekranda ayrı renkte kart */
+    #pano a.satir[data-k="kamp"] { background: var(--kamp-zemin); border-color: var(--kamp-cizgi); }
+    #pano a.satir[data-k="kamp"] .ikon-kutu { background: var(--i-kamp); color: var(--i-kamp-c); }
+    .kp-tar { font-size: 13px; color: var(--soluk); margin: -6px 0 10px; }
+    .kp-oz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+    .kp-oz div { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 9px 6px; text-align: center; font-size: 12px; color: var(--soluk); }
+    .kp-oz b { display: block; font-size: 22px; color: var(--yazi); }
+    .kp-oz2 { background: var(--kamp-zemin); border: 1px solid var(--kamp-cizgi); border-radius: 12px; padding: 9px 12px; font-size: 13px; color: var(--i-kamp-c); margin-bottom: 12px; line-height: 1.5; }
+    .kp-fl { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    .kp-fl button { flex: 0 0 auto; font: inherit; font-size: 12.5px; border: 1px solid var(--cizgi); background: var(--kart); color: var(--soluk); border-radius: 99px; padding: 6px 12px; }
+    .kp-fl button.secili { background: var(--ana); border-color: var(--ana); color: var(--kart); }
+    .kp-o { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+    .kp-ust { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .kp-ust > div:first-child { min-width: 0; }
+    .kp-o b { font-size: 15px; display: block; overflow-wrap: anywhere; }
+    .kp-o small { font-size: 12px; color: var(--soluk); }
+    .kp-dg { display: flex; gap: 6px; flex: none; }
+    .kp-dg button { font: inherit; font-size: 13px; font-weight: 600; padding: 8px 11px; border-radius: 10px; border: 1px solid var(--cizgi); background: var(--kart); color: var(--soluk); }
+    .kp-dg button.evet { background: var(--yesil); border-color: var(--yesil); color: #fff; }
+    .kp-dg button.hayir { background: var(--kirmizi); border-color: var(--kirmizi); color: #fff; }
+    .kp-alt { display: flex; gap: 6px; margin-top: 9px; padding-top: 9px; border-top: 1px solid var(--cizgi); flex-wrap: wrap; }
+    .kp-alt button { font: inherit; font-size: 12px; border: 1px solid var(--cizgi); background: var(--kart); border-radius: 99px; padding: 6px 10px; color: var(--soluk); }
+    .kp-alt button.secili { background: var(--rozet); border-color: var(--ana-cizgi); color: var(--rozet-yazi); font-weight: 600; }
+    .kp-o.bekle { opacity: .55; pointer-events: none; }
+    .kp-dg button.gir { background: var(--ana-zemin); border-color: var(--ana-cizgi); color: var(--ana); }
+    .kp-form { margin-top: 10px; padding-top: 4px; border-top: 1px solid var(--cizgi); }
+    .kp-form h4 { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--soluk); margin: 12px 0 6px; font-weight: 700; }
+    .kp-form h4 span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+    .kp-form .kp-alt { border-top: 0; margin-top: 0; padding-top: 0; }
+    .kp-form .kp-alt.dik { flex-direction: column; align-items: stretch; }
+    .kp-form .kp-alt.dik button { text-align: left; border-radius: 10px; }
+    .kp-say { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soluk); }
+    .kp-say input { font: inherit; font-size: 16px; width: 84px; padding: 7px 9px; border: 1px solid var(--cizgi); border-radius: 10px; background: var(--kart); color: var(--yazi); }
+    .kp-son { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cizgi); }
+    .kp-son b { font-size: 17px; }
+    .kp-son button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 18px; border-radius: 10px; border: 0; background: var(--ana); color: var(--kart); }
+    .kp-son button.ikincil { background: transparent; color: var(--soluk); padding: 10px 8px; }
+    .kp-sira { display: flex; align-items: center; gap: 10px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 12px; padding: 9px 12px; margin-bottom: 6px; }
+    .kp-sira i { font-style: normal; font-weight: 700; width: 24px; text-align: center; color: var(--soluk); }
+    .kp-sira span { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .kp-sira span small { display: block; font-size: 12px; font-weight: 400; color: var(--soluk); }
+    .kp-sira em { font-style: normal; font-weight: 700; color: var(--ana); }
+    .kp-bas { font-size: 15px; font-weight: 700; margin: 14px 0 8px; }
     /* Öncelik kartı: parlak üst kenar + derin gölge */
     a.satir.oncelik { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 2px 4px rgba(20, 50, 43, .22), 0 18px 34px rgba(31, 66, 57, .34); }
     a.satir.oncelik .ikon-kutu { background: linear-gradient(150deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .10)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 2px 6px rgba(0, 0, 0, .18); border-radius: 14px; }
@@ -1104,6 +1149,11 @@
   </section>
 
   <!-- Okuma takibi (rehber / org): ekipteki bütün öğrenciler, okumayanlar önce -->
+  <section id="kamp" hidden>
+    <div class="gezinti"><button class="geri" id="kampGeri" type="button"></button></div>
+    <h1 class="okuma-baslik">Kış Kampı</h1>
+    <div id="kampIcerik"></div>
+  </section>
   <section id="okumaTakip" hidden>
     <div class="gezinti"><button class="geri" id="okumaTakipGeri" type="button"></button></div>
     <h1 class="okuma-baslik" id="okumaTakipBaslik">Okuma takibi</h1>
@@ -1216,6 +1266,7 @@
 
   // Çizgi ikonlar (Lucide, ISC lisansı)
   const IKON = {
+    cadir: '<path d="M3.5 21 14 3"/><path d="M20.5 21 10 3"/><path d="M15.5 21 12 15l-3.5 6"/><path d="M2 21h20"/>',
     kalem: '<path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7.4 18.6a2 2 0 0 1-.9.5l-2.9.8.8-2.9a2 2 0 0 1 .5-.9z"/>',
     belge: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>',
     takvimGun: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/>',
@@ -1444,6 +1495,7 @@
     else if (['rehber', 'org', 'test', 'akademik', 'mentor'].indexOf(kisiRolu()) >= 0)
       ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', url: '#', tikla: gorevlerAc,
         alt: kisiRolu() === 'mentor' ? 'Toplantılarda verilen görevler · kararlar' : ['rehber', 'org'].indexOf(kisiRolu()) >= 0 ? 'Görevlerim · ekip görevleri · görev / karar ekle' : 'Rehberlik toplantısından · bitince ✓' }));
+    if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık · katılım listesi', url: '#', tikla: kampAc }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
       alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : kisiRolu() === 'akademik' ? 'Tüm talepler · süreç takibi' : 'Zorlanan öğrenciye ders koçu · süreci takip et' }));
 
@@ -1769,6 +1821,7 @@
     if (['rehber', 'org'].indexOf(kisiRolu()) >= 0) ic.appendChild(satir({ k: 'mentorG', ikon: 'kisiler', baslik: 'Mentörlerim', alt: 'Gelişim odağı · yol haritası · notlar', url: '#', tikla: mentorGelisimAc }));
     ic.appendChild(satir({ k: 'okuma', ikon: 'kitap', baslik: 'Okuma takibi', url: '#', tikla: okumaTakipAc,
       alt: okT.t ? okT.o + '/' + okT.t + ' öğrenci son iki haftada okudu · kimin okumadığını görün' : 'Öğrenci öğrenci kitap ve sayfa' }));
+    if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık · katılım listesi', url: '#', tikla: kampAc }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
       alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : 'Ekibin talepleri · süreç takibi' }));
     const yeniRap = yeniRaporSay(s.raporIdler);
@@ -2305,7 +2358,7 @@
   }
 
   function goster(bolum) {
-    const BOLUMLER = ['kurulum', 'pano', 'okuma', 'medya', 'yatili', 'grubum', 'gorevler', 'okumaTakip', 'dersler', 'bulusma', 'takvim', 'toplanti', 'program', 'yardim', 'rapor'];
+    const BOLUMLER = ['kurulum', 'pano', 'okuma', 'medya', 'yatili', 'grubum', 'gorevler', 'okumaTakip', 'kamp', 'dersler', 'bulusma', 'takvim', 'toplanti', 'program', 'yardim', 'rapor'];
     const acik = BOLUMLER.filter(function (b) { return !$(b).hidden; })[0];
     BOLUMLER.forEach(function (b) { $(b).hidden = b !== bolum; });
     if (acik && acik !== bolum && acik !== 'kurulum') {   // 16 Kas: ekran geçişi (ana sayfaya dönüş = geri)
@@ -2745,7 +2798,7 @@
     goster('medya');
   }
 
-  [$('geri'), $('medyaGeri'), $('yatiliGeri'), $('grubumGeri'), $('gorevlerGeri'), $('okumaTakipGeri'), $('derslerGeri'), $('bulusmaGeri'), $('takvimGeri'), $('toplantiGeri'), $('programGeri'), $('yardimGeri'), $('raporGeri')].forEach(function (b) {
+  [$('geri'), $('medyaGeri'), $('yatiliGeri'), $('grubumGeri'), $('gorevlerGeri'), $('okumaTakipGeri'), $('kampGeri'), $('derslerGeri'), $('bulusmaGeri'), $('takvimGeri'), $('toplantiGeri'), $('programGeri'), $('yardimGeri'), $('raporGeri')].forEach(function (b) {
     b.appendChild(ikon('sol')); b.appendChild(document.createTextNode('Geri'));
     b.addEventListener('click', function () { history.back(); });
   });
@@ -2756,6 +2809,210 @@
     if ($('pano').hidden && $('kurulum').hidden) { goster('pano'); yenile(); }
     else if (mentorGozu && !$('pano').hidden) rehberDon();   // grup ekranından rehber ana sayfasına
   });
+
+  // ---------- Kış Kampı (15 Ara 2026): geçici modül · Katılım sekmesi (Program sonra) ----------
+  // Rehber / org kapsamındaki E gruplarını, mentör yalnız kendi grubunu görür ve elle işaretler (sunucu: KampAnket.js kampIslem_).
+  let kampVeri = null, kampSuzgec = 'hepsi', kampSekme = 'katilim';
+  function kampGorur() {
+    if (DEMO) return true;
+    try { const k = JSON.parse(depo.al('kisi') || 'null') || {};
+      return ['rehber', 'org', 'test', 'mentor'].indexOf(k.rol) >= 0 && (k.gruplar || []).some(function (g) { return /^E/.test(g); }); } catch (e) { return false; }
+  }
+  const DEMO_KAMP = { ok: true, gruplar: ['E8', 'E10', 'E11'], liste: [
+    { g: 'E8', ad: 'Örnek Öğrenci 1', cevap: 'e', konak: 'a', ulasim: 0, ucret: 1, kay: 'elle' },
+    { g: 'E10', ad: 'Örnek Öğrenci 2', cevap: 'e', konak: 'g', ulasim: 1, ucret: 0, kay: 'veli' },
+    { g: 'E10', ad: 'Örnek Öğrenci 3', cevap: 'h', konak: '', ulasim: 0, ucret: 0, kay: 'elle' },
+    { g: 'E10', ad: 'Örnek Öğrenci 4', cevap: '', konak: '', ulasim: 0, ucret: 0, kay: '' },
+    { g: 'E11', ad: 'Örnek Öğrenci 5', cevap: 'e', konak: 'g', ulasim: 1, ucret: 1, kay: 'elle' },
+    { g: 'E11', ad: 'Örnek Öğrenci 6', cevap: '', konak: '', ulasim: 0, ucret: 0, kay: '' }],
+    gunler: ['2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'],
+    sira: [{ g: 'E11', ad: 'Örnek Öğrenci 5', p: 71, alt: 'Lise' }, { g: 'E10', ad: 'Örnek Öğrenci 2', p: 58, alt: 'Lise' }, { g: 'E8', ad: 'Örnek Öğrenci 1', p: 44, alt: 'Ortaokul' }] };
+  DEMO_KAMP.liste.forEach(function (o) { o.gun = {}; });
+  DEMO_KAMP.liste[1].gun['2026-12-24'] = { p: 31, v: { n: [1, 1, 1, 1, 1], th: 0, ev: 1, t: [1, 1, 0, 1, 1], cv: 10, z: [1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ku: 12, so: 1, ki: 60, dv: 5 } };
+  if (DEMO && /[?&]kampac\b/.test(location.search)) setTimeout(function () { const m = /kampac=(\w+)/.exec(location.search); if (m) kampSekme = m[1]; kampAc(); if (/kampform/.test(location.search)) setTimeout(function () { const b = document.querySelector('#kampIcerik .kp-dg button'); if (b) b.click(); }, 200); }, 700);   // ekran görüntüsü kancası
+  const KAMP_VAKIT = ['Sabah', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], KAMP_GUN_AD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+  // Zikir listesi: K Lise'nin günlük çetelesinden (her biri 1 puan). Sıra sunucudaki kayıtla aynı kalmalı (dizi sırasıyla saklanır).
+  const KAMP_ZIKIR = ['Yâ Latîf (129)', 'Yâ Nûr (256)', 'Yâ Kuddûs (174)', 'Salavat (100)', 'Besmele (100)', 'Estağfirullah el-azîm (100)', 'Elhamdülillah (100)',
+    'Hasbünallahü ve ni‘mel vekîl (100)', 'Sübhânallahi ve bihamdihî sübhânallahil azîm (100)', 'Lâ ilâhe illallah (100)',
+    'Allâhümme bârik lenâ fî Recebe ve Şa‘bân ve belliğnâ Ramazân (33)', 'Ferdün Hayyün Kayyûmün Hakemün Adlün Kuddûs (33)',
+    'Lâ ilâhe illâ ente sübhâneke innî küntü mine’z-zâlimîn (33)', 'Rabbi innî messeniye’d-durru ve ente erhamü’r-râhimîn (33)'];
+  let kampGun = '', kampAcik = '', kampTaslak = null;
+  function kampBos() { return { n: [0, 0, 0, 0, 0], th: 0, ev: 0, t: [0, 0, 0, 0, 0], cv: 0, z: KAMP_ZIKIR.map(function () { return 0; }), ku: 0, so: 0, ki: 0, dv: 5 }; }
+  /** Sunucudaki kampPuan_ ile AYNI: namaz 2 · teheccüd 3 · evvâbîn 1 · tesbihat 1 · Cevşen 10 bab 1 (en çok 10) · zikir 2 madde 1 (en çok 7) · Kur'an 2 sf 1 (en çok 10) · sohbet 3 · kitap 10 sf 1 (en çok 10) · davranış 0–5 */
+  function kampPuan(v) {
+    const top = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+    return top(v.n) * 2 + v.th * 3 + v.ev + top(v.t) + Math.min(10, Math.floor(v.cv / 10)) + Math.min(7, Math.floor(top(v.z) / 2)) + Math.min(10, Math.floor(v.ku / 2)) + v.so * 3 + Math.min(10, Math.floor(v.ki / 10)) + v.dv;
+  }
+  async function kampGunKaydet(o) {
+    const v = kampTaslak, gun = kampGun;
+    if (DEMO) { o.gun[gun] = { v: v, p: kampPuan(v) }; kampAcik = ''; kampCiz(); return; }
+    const kutu = $('kampIcerik').querySelector('.kp-o.acik'); if (kutu) kutu.classList.add('bekle');
+    let s;
+    try { s = await islem('&islem=kampGunKaydet&kg=' + encodeURIComponent(o.g) + '&ogr=' + encodeURIComponent(o.ad) + '&gun=' + gun + '&veri=' + encodeURIComponent(JSON.stringify(v))); } catch (e) { s = null; }
+    if (s && s.ok) { kampVeri = s; onbellekYaz('kamp', s); kampAcik = ''; if (!$('kamp').hidden) kampCiz(); return; }
+    if (kutu) kutu.classList.remove('bekle');
+    alert((s && HATA_METNI[s.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.');
+  }
+  function kampGunlukCiz(ic, s) {
+    const gunler = s.gunler || [], bugun = new Date().toLocaleDateString('en-CA');
+    if (gunler.indexOf(kampGun) < 0) kampGun = gunler.indexOf(bugun) >= 0 ? bugun : gunler[0];
+    const fl = el('div', { sinif: 'kp-fl' });
+    gunler.forEach(function (g) {
+      const d = new Date(g + 'T12:00:00'), b = el('button', { type: 'button', sinif: kampGun === g ? 'secili' : '', metin: d.getDate() + ' ' + KAMP_GUN_AD[d.getDay()] });
+      b.addEventListener('click', function () { kampGun = g; kampAcik = ''; kampCiz(); }); fl.appendChild(b);
+    });
+    ic.appendChild(fl);
+    const gelen = s.liste.filter(function (o) { return o.cevap === 'e'; });
+    if (!gelen.length) { ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz katılan öğrenci işaretlenmedi. Önce Katılım sekmesinden işaretleyin.' })); return; }
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Öğrencinin gün sonunda verdiği çeteleden girin. ' + gelen.filter(function (o) { return (o.gun || {})[kampGun]; }).length + '/' + gelen.length + ' girildi.' }));
+    gelen.forEach(function (o) {
+      const anahtar = o.g + '|' + o.ad, kayit = (o.gun || {})[kampGun], acik = kampAcik === anahtar;
+      const kutu = el('div', { sinif: 'kp-o' + (acik ? ' acik' : '') }), ust = el('div', { sinif: 'kp-ust' }), sol = el('div', {}), dg = el('div', { sinif: 'kp-dg' });
+      sol.appendChild(el('b', { metin: o.ad }));
+      sol.appendChild(el('small', { metin: o.g + ' · ' + (kayit ? kayit.p + ' puan' : 'girilmedi') }));
+      if (!acik) {
+        const b = el('button', { type: 'button', sinif: kayit ? '' : 'gir', metin: kayit ? 'Düzelt' : 'Gir' });
+        b.addEventListener('click', function () { kampAcik = anahtar; kampTaslak = kayit ? JSON.parse(JSON.stringify(kayit.v)) : kampBos(); kampCiz(); });
+        dg.appendChild(b);
+      }
+      ust.appendChild(sol); ust.appendChild(dg); kutu.appendChild(ust);
+      if (acik) kutu.appendChild(kampForm(o));
+      ic.appendChild(kutu);
+      if (acik) setTimeout(function () { kutu.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 30);
+    });
+  }
+  function kampForm(o) {
+    const v = kampTaslak, f = el('div', { sinif: 'kp-form' }), toplam = el('b', {});
+    const guncelle = function () { toplam.textContent = 'Toplam ' + kampPuan(v) + ' puan'; };
+    const bas = function (ad, not) { const h = el('h4', { metin: ad + ' ' }); h.appendChild(el('span', { metin: '· ' + not })); f.appendChild(h); };
+    const tikler = function (etiketler, oku, yaz, dik) {
+      const d = el('div', { sinif: 'kp-alt' + (dik ? ' dik' : '') });
+      etiketler.forEach(function (e, i) {
+        const b = el('button', { type: 'button', sinif: oku(i) ? 'secili' : '', metin: e });
+        b.addEventListener('click', function () { yaz(i, oku(i) ? 0 : 1); b.classList.toggle('secili', !!oku(i)); guncelle(); }); d.appendChild(b);
+      });
+      f.appendChild(d); return d;
+    };
+    const sayi = function (alan, birim, ust) {
+      const d = el('label', { sinif: 'kp-say' }), g = el('input', { type: 'number', inputmode: 'numeric', min: '0', max: String(ust), value: v[alan] ? String(v[alan]) : '' });
+      g.addEventListener('input', function () { v[alan] = Math.max(0, Math.min(ust, Math.floor(Number(g.value) || 0))); guncelle(); });
+      d.appendChild(g); d.appendChild(document.createTextNode(birim)); f.appendChild(d);
+    };
+    bas('Namazlar', 'her vakit 2 · teheccüd 3 · evvâbîn 1');
+    const nd = tikler(KAMP_VAKIT, function (i) { return v.n[i]; }, function (i, x) { v.n[i] = x; });
+    [['th', 'Teheccüd'], ['ev', 'Evvâbîn']].forEach(function (x) {
+      const b = el('button', { type: 'button', sinif: v[x[0]] ? 'secili' : '', metin: x[1] });
+      b.addEventListener('click', function () { v[x[0]] = v[x[0]] ? 0 : 1; b.classList.toggle('secili', !!v[x[0]]); guncelle(); }); nd.appendChild(b);
+    });
+    bas('Tesbihat', 'her biri 1');
+    tikler(KAMP_VAKIT, function (i) { return v.t[i]; }, function (i, x) { v.t[i] = x; });
+    bas('Cevşen', 'her 10 bab 1 · tamamı 10'); sayi('cv', 'bab', 100);
+    bas('Zikir', 'her 2 madde 1 · en çok 7');
+    tikler(KAMP_ZIKIR, function (i) { return v.z[i]; }, function (i, x) { v.z[i] = x; }, true);
+    bas('Kur’an ve meal', '2 sayfa 1 · 1 cüz 10'); sayi('ku', 'sayfa', 600);
+    bas('Sohbetlere katılım', 'her sohbet 3'); sayi('so', 'sohbet', 6);
+    bas('Kitap okuma', '10 sayfa 1 · 100 sayfa 10'); sayi('ki', 'sayfa', 1000);
+    bas('Davranış ve adab', 'mentör verir, 0–5');
+    const dd = el('div', { sinif: 'kp-alt' });
+    [0, 1, 2, 3, 4, 5].forEach(function (x) {
+      const b = el('button', { type: 'button', sinif: v.dv === x ? 'secili' : '', metin: String(x) });
+      b.addEventListener('click', function () { v.dv = x; dd.querySelectorAll('button').forEach(function (y, i) { y.classList.toggle('secili', i === x); }); guncelle(); }); dd.appendChild(b);
+    });
+    f.appendChild(dd);
+    const son = el('div', { sinif: 'kp-son' }), sag = el('span', {}), vaz = el('button', { type: 'button', sinif: 'ikincil', metin: 'Vazgeç' }), kay = el('button', { type: 'button', metin: 'Kaydet' });
+    vaz.addEventListener('click', function () { kampAcik = ''; kampCiz(); }); kay.addEventListener('click', function () { kampGunKaydet(o); });
+    sag.appendChild(vaz); sag.appendChild(kay); son.appendChild(toplam); son.appendChild(sag); f.appendChild(son); guncelle();
+    return f;
+  }
+  function kampSiraCiz(ic, s) {
+    const sira = s.sira || [];
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Kamp boyunca toplanan puan. Yalnızca mentörler ve rehberler görür; hediyeler kamp sonunda verilecek.' }));
+    if (!sira.length) { ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz puan girilmedi.' })); return; }
+    const altlar = sira.reduce(function (a, x) { if (a.indexOf(x.alt) < 0) a.push(x.alt); return a; }, []).sort();
+    altlar.forEach(function (alt) {
+      if (altlar.length > 1) ic.appendChild(el('div', { sinif: 'kp-bas', metin: alt }));
+      sira.filter(function (x) { return x.alt === alt; }).forEach(function (x, i) {
+        const ad = el('span', { metin: x.ad }); ad.appendChild(el('small', { metin: x.g }));
+        ic.appendChild(el('div', { sinif: 'kp-sira' }, [el('i', { metin: String(i + 1) }), ad, el('em', { metin: x.p + ' puan' })]));
+      });
+    });
+  }
+  function kampAc() {
+    history.pushState({ alt: 'kamp' }, ''); goster('kamp');
+    const eski = !DEMO && onbellekAl('kamp');
+    if (eski && eski.ok) { kampVeri = eski; kampCiz(); } else $('kampIcerik').innerHTML = '<div class="yukleniyor"></div>';
+    kampYukle();
+  }
+  async function kampYukle() {
+    let s;
+    try { s = DEMO ? DEMO_KAMP : await islem('&islem=kamp'); } catch (e) { s = null; }
+    if (!s || !s.ok) { if (!kampVeri) { $('kampIcerik').textContent = ''; $('kampIcerik').appendChild(el('p', { sinif: 'not', metin: (s && HATA_METNI[s.hata]) || 'Liste yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.' })); } return; }
+    kampVeri = s; if (!DEMO) onbellekYaz('kamp', s);
+    if (!$('kamp').hidden) kampCiz();
+  }
+  async function kampKaydet(o, alan, deger, kutu) {
+    const eski = { cevap: o.cevap, konak: o.konak, ulasim: o.ulasim, ucret: o.ucret, kay: o.kay };
+    if (alan === 'cevap') { o.cevap = deger; o.kay = deger ? 'elle' : ''; if (deger !== 'e') { o.konak = ''; o.ulasim = 0; } }
+    else if (alan === 'konak') o.konak = deger; else o[alan] = deger === '1' ? 1 : 0;
+    kampCiz();
+    if (DEMO) return;
+    let s;
+    try { s = await islem('&islem=kampKaydet&kg=' + encodeURIComponent(o.g) + '&ogr=' + encodeURIComponent(o.ad) + '&alan=' + alan + '&deger=' + encodeURIComponent(deger)); } catch (e) { s = null; }
+    if (s && s.ok) { kampVeri = s; onbellekYaz('kamp', s); if (!$('kamp').hidden) kampCiz(); return; }
+    Object.assign(o, eski); kampCiz();
+    alert((s && HATA_METNI[s.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.');
+  }
+  function kampCiz() {
+    const ic = $('kampIcerik'), s = kampVeri; ic.textContent = '';
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: '24–27 Aralık · Baymont by Wyndham, Red Deer' }));
+    const bar = el('div', { sinif: 'g-sekme', role: 'tablist' });
+    [['katilim', 'Katılım'], ['gunluk', 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program']].forEach(function (x) {
+      const b = el('button', { type: 'button', sinif: kampSekme === x[0] ? 'secili' : '', metin: x[1] });
+      b.addEventListener('click', function () { kampSekme = x[0]; kampAcik = ''; kampCiz(); }); bar.appendChild(b);
+    });
+    ic.appendChild(bar);
+    if (kampSekme === 'gunluk') { kampGunlukCiz(ic, s); return; }
+    if (kampSekme === 'sira') { kampSiraCiz(ic, s); return; }
+    if (kampSekme === 'program') { ic.appendChild(el('p', { sinif: 'not', metin: 'Kamp programı yakında buraya eklenecek.' })); return; }
+    const L = s.liste, say = function (f) { return L.filter(f).length; }, gelen = L.filter(function (o) { return o.cevap === 'e'; });
+    const oz = el('div', { sinif: 'kp-oz' });
+    [[gelen.length, 'Katılıyor'], [say(function (o) { return o.cevap === 'h'; }), 'Katılamıyor'], [say(function (o) { return !o.cevap; }), 'Cevap yok']].forEach(function (x) {
+      const d = el('div', {}); d.appendChild(el('b', { metin: String(x[0]) })); d.appendChild(document.createTextNode(x[1])); oz.appendChild(d);
+    });
+    ic.appendChild(oz);
+    const n = function (f) { return gelen.filter(f).length; };
+    ic.appendChild(el('div', { sinif: 'kp-oz2', metin: 'Gençlik odası ' + n(function (o) { return o.konak === 'g'; }) + ' · Ailesiyle ' + n(function (o) { return o.konak === 'a'; }) +
+      ' · Toplu ulaşım ' + n(function (o) { return o.ulasim; }) + ' · Ücret ödendi ' + n(function (o) { return o.ucret; }) + '/' + gelen.length }));
+    const suz = [['hepsi', 'Tümü']].concat(s.gruplar.length > 1 ? s.gruplar.map(function (g) { return [g, g]; }) : [], [['yok', 'Cevap yok']]);
+    if (!suz.some(function (x) { return x[0] === kampSuzgec; })) kampSuzgec = 'hepsi';
+    const fl = el('div', { sinif: 'kp-fl' });
+    suz.forEach(function (x) {
+      const b = el('button', { type: 'button', sinif: kampSuzgec === x[0] ? 'secili' : '', metin: x[1] });
+      b.addEventListener('click', function () { kampSuzgec = x[0]; kampCiz(); }); fl.appendChild(b);
+    });
+    ic.appendChild(fl);
+    const gor = L.filter(function (o) { return kampSuzgec === 'hepsi' || (kampSuzgec === 'yok' ? !o.cevap : o.g === kampSuzgec); });
+    if (!gor.length) ic.appendChild(el('p', { sinif: 'not', metin: kampSuzgec === 'yok' ? 'Cevap bekleyen öğrenci kalmadı.' : 'Bu grupta öğrenci yok.' }));
+    gor.forEach(function (o) {
+      const kutu = el('div', { sinif: 'kp-o' }), ust = el('div', { sinif: 'kp-ust' }), sol = el('div', {}), dg = el('div', { sinif: 'kp-dg' });
+      sol.appendChild(el('b', { metin: o.ad }));
+      sol.appendChild(el('small', { metin: o.g + ' · ' + (o.cevap ? (o.kay === 'veli' ? 'veli e-postası' : 'elle işaretlendi') : 'cevap yok') }));
+      [['e', 'Katılıyor', 'evet'], ['h', 'Yok', 'hayir']].forEach(function (x) {
+        const b = el('button', { type: 'button', sinif: o.cevap === x[0] ? x[2] : '', metin: x[1] });
+        b.addEventListener('click', function () { kampKaydet(o, 'cevap', o.cevap === x[0] ? '' : x[0]); }); dg.appendChild(b);
+      });
+      ust.appendChild(sol); ust.appendChild(dg); kutu.appendChild(ust);
+      if (o.cevap === 'e') {
+        const alt = el('div', { sinif: 'kp-alt' });
+        [['konak', 'g', 'Gençlik odası', o.konak === 'g'], ['konak', 'a', 'Ailesiyle', o.konak === 'a'], ['ulasim', '1', 'Toplu ulaşım', !!o.ulasim], ['ucret', '1', 'Ücret ödendi', !!o.ucret]].forEach(function (x) {
+          const b = el('button', { type: 'button', sinif: x[3] ? 'secili' : '', metin: x[2] });
+          b.addEventListener('click', function () { kampKaydet(o, x[0], x[3] ? '' : x[1]); }); alt.appendChild(b);
+        });
+        kutu.appendChild(alt);
+      }
+      ic.appendChild(kutu);
+    });
+  }
 
   // ---------- Yatılı ----------
   const HATA_METNI = {
