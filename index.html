@@ -223,13 +223,13 @@
     .kp-tar { font-size: 13px; color: var(--soluk); margin: -6px 0 10px; }
     /* 16 Ara: Bilgi sekmesi (kurallar, getirilecekler, videolar) */
     .kp-bl { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
-    .kp-bl h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--i-kamp); }
+    .kp-bl h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ana); }
     .kp-bl ol, .kp-bl ul { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.45; }
     .kp-bl li { margin-bottom: 5px; }
     .kp-bl li:last-child { margin-bottom: 0; }
     .kp-vd a { display: block; text-decoration: none; color: inherit; }
     .kp-sr { margin-top: 8px; }
-    .kp-sr summary { cursor: pointer; font-weight: 600; color: var(--i-kamp); padding: 4px 0; }
+    .kp-sr summary { cursor: pointer; font-weight: 600; color: var(--ana); padding: 4px 0; }
     .kp-sr p { margin: 10px 0 0; font-weight: 600; }
     .kp-sr small { display: block; color: var(--soluk); }
     .kp-sr ol { margin-top: 4px; }
@@ -237,7 +237,7 @@
     .kp-vd { padding: 10px 0; border-top: 1px solid var(--cizgi); font-size: 14px; line-height: 1.4; }
     .kp-bl h4 + .kp-vd { border-top: 0; padding-top: 0; }
     .kp-vd:last-child { padding-bottom: 0; }
-    .kp-vd b { display: block; color: var(--i-kamp); }
+    .kp-vd b { display: block; color: var(--ana); }
     .kp-vd span { display: block; margin-top: 3px; }
     .kp-vd q { display: block; margin-top: 4px; font-style: italic; color: var(--soluk); }
     .kp-oz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
@@ -299,7 +299,7 @@
     .kp-ps span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     /* 16 Ara: okunacaklar — program satırındaki küçük düğmeler (tesbihat, Cevşen, Kur'an, dua, zikir) */
     .kp-ok { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .kp-ok button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--kamp-cizgi); background: var(--kamp-zemin); color: var(--i-kamp); cursor: pointer; }
+    .kp-ok button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--ana-cizgi); background: var(--ana-zemin); color: var(--ana); cursor: pointer; }
     .kp-bl .kp-ok { margin-top: 0; } .kp-bl .kp-ok button { font-size: 13.5px; padding: 7px 13px; }
     .kp-bl .kp-ok + p { margin: 8px 0 0; font-size: 12.5px; color: var(--soluk); }
     .kp-ps.ibadet i { background: var(--r-rehberlik); } .kp-ps.sohbet i { background: var(--r-e-yat); } .kp-ps.kitapS i { background: var(--r-kamp); } .kp-ps.etkinlik i { background: var(--r-ortak); }
@@ -3046,8 +3046,8 @@
   /** Etkinliğin türü ada bakılarak bulunur (renkli nokta için): ibadet · sohbet · okuma · yemek · etkinlik */
   function kampTur(ad) {
     const a = ad.toLocaleLowerCase('tr');
-    return /namaz|tehecc|zikir|cevşen|tesbihat|dua\b/.test(a) ? 'ibadet' : /sohbet|kur.an dersi|açılış|kapanış/.test(a) ? 'sohbet' : /kitap|okuma/.test(a) ? 'kitapS'
-      : /yeme|kahvalt|çay|uyuma|giriş|çıkış|temizlik/.test(a) ? 'yemek' : 'etkinlik';
+    return /namaz|tehecc|zikir|cevşen|tesbihat|evrad|dua\b/.test(a) ? 'ibadet' : /sohbet|kur.an dersi|açılış|kapanış/.test(a) ? 'sohbet' : /kitap|okuma/.test(a) ? 'kitapS'
+      : /yeme|kahvalt|çay|uyuma|uyku|giriş|çıkış|temizlik|yerleşme|mola|serbest|telefon/.test(a) ? 'yemek' : 'etkinlik';
   }
   function kampProgramCiz(ic, s) {
     const pl = s.programlar && s.programlar.length ? s.programlar : [{ ad: '', sayfa: 'Program', satirlar: s.program || [] }];
