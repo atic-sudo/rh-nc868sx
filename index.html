@@ -2926,7 +2926,7 @@
     ic.appendChild(fl);
     const gelen = s.liste.filter(function (o) { return o.cevap === 'e' && !o.y; });
     // Rehber kendi çetelesinin yanında mentörlerininkini de görür (salt okunur; herkes kendi çetelesini girer). Sunucu mentöre yalnız kendini yollar.
-    const digerB = s.liste.filter(function (o) { return o.y && !(s.ben && o.ad === s.ben.ad); }).map(function (o) { return { g: o.g, ad: o.ad, gun: o.gun, kendi: true, salt: true, rol: o.rol, kur: o.kur }; });
+    const digerB = s.liste.filter(function (o) { return o.y && o.rol !== 'org' && !(s.ben && o.ad === s.ben.ad); }).map(function (o) { return { g: o.g, ad: o.ad, gun: o.gun, kendi: true, salt: true, rol: o.rol, kur: o.kur }; });
     const kisiler = (s.ben ? [{ g: 'Mentör', ad: s.ben.ad, gun: s.ben.gun, kendi: true, kur: s.ben.kur }] : []).concat(digerB, gelen);
     if (!gelen.length) ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz katılan öğrenci işaretlenmedi. Önce Katılım sekmesinden işaretleyin.' }));
     else     ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Öğrencinin gün sonunda verdiği çeteleden girin. ' + gelen.filter(function (o) { return (o.gun || {})[kampGun]; }).length + '/' + gelen.length + ' girildi.' }));
@@ -3052,7 +3052,7 @@
     ic.appendChild(kutu);
     ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Program değişirse rehber “Kış Kampı 2026” tablosundaki “' + secP.sayfa + '” sayfasından günceller.' }));
   }
-  let kampEkipSec = '';
+  let kampEkipSec = '', kampTaraf = '';
   /** Birden çok ekibi gören (K rehberi: lise + ortaokul; org) program ve bilgide ekip seçer. */
   function kampEkipSecici(ic, liste) {
     if (liste.length < 2) return;
@@ -3145,9 +3145,28 @@
     alert((s && HATA_METNI[s.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.');
   }
   function kampCiz() {
-    const ic = $('kampIcerik'), s = kampVeri; ic.textContent = '';
+    const ic = $('kampIcerik'); let s = kampVeri; ic.textContent = '';
+    // 16 Ara: iki tarafı da gören (org, test) en üstten Erkekler / Kızlar seçer; bütün sekmeler seçilen tarafa göre süzülür.
+    const taraflar = (s.gruplar || []).reduce(function (a, g) { if (a.indexOf(g.charAt(0)) < 0) a.push(g.charAt(0)); return a; }, []);
+    if (taraflar.length > 1) {
+      if (taraflar.indexOf(kampTaraf) < 0) kampTaraf = taraflar[0];
+      const t = kampTaraf, bu = function (ad) { return ad === t || ad.indexOf(t + ' ') === 0; };
+      s = Object.assign({}, s, { gruplar: s.gruplar.filter(function (g) { return g.charAt(0) === t; }),
+        liste: s.liste.filter(function (o) { return o.y ? !o.h || o.h === t : o.g.charAt(0) === t; }),
+        sira: (s.sira || []).filter(function (x) { return x.alt.indexOf(t + ' · ') === 0; }).map(function (x) { return Object.assign({}, x, { alt: x.alt.slice(4) }); }),
+        programlar: (s.programlar || []).filter(function (x) { return bu(x.ad); }), bilgi: (s.bilgi || []).filter(function (x) { return bu(x.ad); }) });
+      s.yer = s.bilgi.length && s.bilgi.every(function (b) { return b.yer === s.bilgi[0].yer; }) ? s.bilgi[0].yer : '';
+    }
     const yer = s.yer === undefined ? 'Baymont by Wyndham, Red Deer' : s.yer;
     ic.appendChild(el('p', { sinif: 'kp-tar', metin: '24–27 Aralık' + (yer ? ' · ' + yer : '') }));
+    if (taraflar.length > 1) {
+      const tb = el('div', { sinif: 'g-sekme' });
+      taraflar.forEach(function (t) {
+        const b = el('button', { type: 'button', sinif: kampTaraf === t ? 'secili' : '', metin: t === 'E' ? 'Erkekler' : 'Kızlar' });
+        b.addEventListener('click', function () { kampTaraf = t; kampAcik = ''; kampSuzgec = 'hepsi'; kampCiz(); }); tb.appendChild(b);
+      });
+      ic.appendChild(tb);
+    }
     const bar = el('div', { sinif: 'g-sekme', role: 'tablist' });
     [['katilim', 'Katılım'], ['gunluk', 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program'], ['bilgi', 'Bilgi']].forEach(function (x) {
       const b = el('button', { type: 'button', sinif: kampSekme === x[0] ? 'secili' : '', metin: x[1] });
