@@ -297,6 +297,11 @@
     .kp-ps time { flex: none; width: 46px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--soluk); font-size: 13.5px; }
     .kp-ps i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--r-diger); transform: translateY(-1px); }
     .kp-ps span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    /* 16 Ara: okunacaklar — program satırındaki küçük düğmeler (tesbihat, Cevşen, Kur'an, dua, zikir) */
+    .kp-ok { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .kp-ok button { font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--kamp-cizgi); background: var(--kamp-zemin); color: var(--i-kamp); cursor: pointer; }
+    .kp-bl .kp-ok { margin-top: 0; } .kp-bl .kp-ok button { font-size: 13.5px; padding: 7px 13px; }
+    .kp-bl .kp-ok + p { margin: 8px 0 0; font-size: 12.5px; color: var(--soluk); }
     .kp-ps.ibadet i { background: var(--r-rehberlik); } .kp-ps.sohbet i { background: var(--r-e-yat); } .kp-ps.kitapS i { background: var(--r-kamp); } .kp-ps.etkinlik i { background: var(--r-ortak); }
     .kp-ps.etkinlik span { font-weight: 600; }
     .kp-ps.yemek span { color: var(--soluk); }
@@ -2816,7 +2821,9 @@
   }
 
   /** Dış sayfayı (Herkul) uygulamanın içinde açar; Geri kısa derslere döner. */
-  function sayfaAc(baslik, url) {
+  let sayfaDonus = '';   // Herkul sayfası kapanınca dönülecek bölüm (boş = kısa dersler)
+  function sayfaAc(baslik, url, donus) {
+    sayfaDonus = donus || '';
     $('medyaBaslik').textContent = baslik;
     $('medyaDis').href = url;
     const kutu = $('medyaKutu');
@@ -2844,9 +2851,10 @@
     b.addEventListener('click', function () { history.back(); });
   });
   window.addEventListener('popstate', function () {
-    if (!$('medya').hidden && $('medyaKutu').classList.contains('sayfa')) { $('medyaKutu').textContent = ''; goster('okuma'); return; }   // Herkul sayfasından kısa derslere
+    if (!$('medya').hidden && $('medyaKutu').classList.contains('sayfa')) { $('medyaKutu').textContent = ''; goster(sayfaDonus || 'okuma'); sayfaDonus = ''; return; }   // Herkul sayfasından kısa derslere
     if (okumaDonus && !$('okuma').hidden) { goster(okumaDonus); okumaDonus = null; return; }   // kısa dersten programa dön
     okumaDonus = null;
+    if (kampOku && !$('kamp').hidden) { kampOku = null; kampCiz(); return; }   // kamptaki tesbihat / zikir ekranından sekmeye dön
     if ($('pano').hidden && $('kurulum').hidden) { goster('pano'); yenile(); }
     else if (mentorGozu && !$('pano').hidden) rehberDon();   // grup ekranından rehber ana sayfasına
   });
@@ -3054,12 +3062,75 @@
     const kutu = el('div', { sinif: 'kp-prog' });
     p.forEach(function (r, i) {
       const su = bugun && bas[i] >= 0 && dk >= bas[i] && (i + 1 >= p.length || bas[i + 1] < 0 || dk < bas[i + 1]);
-      kutu.appendChild(el('div', { sinif: 'kp-ps ' + kampTur(r[2]) + (su ? ' su' : '') }, [el('time', { metin: r[1] }), el('i', {}), el('span', { metin: r[2] })]));
+      const yazi = el('span', { metin: r[2] }), ok = kampOkunacak(r[2], secP.ad);
+      if (ok.length) yazi.appendChild(kampOkuDugmeler(ok));
+      kutu.appendChild(el('div', { sinif: 'kp-ps ' + kampTur(r[2]) + (su ? ' su' : '') }, [el('time', { metin: r[1] }), el('i', {}), yazi]));
     });
     ic.appendChild(kutu);
     ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Program değişirse rehber “Kış Kampı 2026” tablosundaki “' + secP.sayfa + '” sayfasından günceller.' }));
   }
-  let kampEkipSec = '', kampTaraf = '';
+  let kampEkipSec = '', kampTaraf = '', kampOku = null;
+  // ---------- Okunacaklar (16 Ara) ----------
+  // Tesbihat uygulamadaki metinden (tesbihat.json, internetsiz); zikir çeteledeki listeden; Cevşen, Kur'an ve dualar Herkul'da uygulama içinde açılır (içerik kopyalanmaz, internet gerekir).
+  const KAMP_HERKUL = { cevsen: ['Cevşen', 'Cevşen-i Kebir', 'https://www.herkul.org/cevsen'], kuran: ['Kur’an ve meal', 'Kur’an-ı Kerim', 'https://www.herkul.org/kuran-i-kerim'],
+    dua: ['Dualar', 'Dua Mecmuası', 'https://www.herkul.org/dua-mecmuasi'] };
+  function kampZikirListe(ekip) {
+    const kur = kampVeri && kampVeri.kurgu && kampVeri.kurgu[ekip], z = kur && kur.filter(function (m) { return m.k === 'z'; })[0];
+    return z ? z.et : KAMP_ZIKIR;
+  }
+  /** Program satırının adına bakıp o saatte okunacakları bulur. */
+  function kampOkunacak(ad, ekip) {
+    const a = ad.toLocaleLowerCase('tr'), o = [];
+    if (/tesbihat/.test(a)) o.push({ tur: 'tesbihat', et: 'Tesbihat', vakit: /sabah/.test(a) ? 'sabah' : /öğle|cuma/.test(a) ? 'ogle' : /ikindi/.test(a) ? 'ikindi' : /akşam/.test(a) ? 'aksam' : /yatsı/.test(a) ? 'yatsi' : '' });
+    if (/cevşen/.test(a)) o.push({ tur: 'herkul', k: 'cevsen' });
+    if (/kur.an/.test(a)) o.push({ tur: 'herkul', k: 'kuran' });
+    if (/tehecc|hacet|dua\b/.test(a)) o.push({ tur: 'herkul', k: 'dua' });
+    if (/zikir/.test(a)) o.push({ tur: 'zikir', et: 'Zikir listesi', ekip: ekip });
+    return o;
+  }
+  function kampOkuDugmeler(liste) {
+    const d = el('div', { sinif: 'kp-ok' });
+    liste.forEach(function (o) {
+      const b = el('button', { type: 'button', metin: (o.tur === 'herkul' ? KAMP_HERKUL[o.k][0] : o.et) + ' ›' });
+      b.addEventListener('click', function () {
+        if (o.tur === 'herkul') { sayfaAc(KAMP_HERKUL[o.k][1], KAMP_HERKUL[o.k][2], 'kamp'); return; }
+        kampOku = o; history.pushState({ alt: 'kampOku' }, ''); kampCiz(); window.scrollTo(0, 0);
+      });
+      d.appendChild(b);
+    });
+    return d;
+  }
+  function kampOkuCiz(ic) {
+    const o = kampOku, kap = el('div', { sinif: 'tesbihat' }); ic.appendChild(kap);
+    if (o.tur === 'zikir') {
+      const k = el('div', { sinif: 'kp-bl' }), l = el('ol', {});
+      kap.appendChild(el('h2', { metin: 'Kamp zikirleri' }));
+      kampZikirListe(o.ekip).forEach(function (z) { l.appendChild(el('li', { metin: z })); }); k.appendChild(l); kap.appendChild(k);
+      return;
+    }
+    kap.innerHTML = '<div class="yukleniyor"></div>';
+    tesbihatYukle().then(function (veri) {
+      const v = veri.vakitler, x = v.filter(function (y) { return y.id === o.vakit; })[0], diger = el('div', { sinif: 'tesbihat-secim' });
+      kap.textContent = '';
+      v.forEach(function (y) {
+        if (y.id === o.vakit) return;
+        const b = el('button', { type: 'button', metin: y.id === 'sunnet' ? 'Sabah: sünnet–farz arası' : y.ad });
+        b.onclick = function () { o.vakit = y.id; kampCiz(); window.scrollTo(0, 0); }; diger.appendChild(b);
+      });
+      if (!x) { kap.appendChild(el('h2', { metin: 'Tesbihat' })); kap.appendChild(el('p', { sinif: 'not', metin: 'Vakti seçin:' })); kap.appendChild(diger); return; }
+      kap.appendChild(el('h2', { metin: x.id === 'sunnet' ? 'Sabah namazı: sünnet ile farz arası' : x.ad + ' tesbihatı' }));
+      const dil = depo.al('tesbihatDil') === 'ar' && x.ar ? 'ar' : 'tr', dilSecim = el('div', { sinif: 'dil-secim', role: 'tablist' });
+      [['tr', 'Türkçe okunuş'], ['ar', 'Arapça']].forEach(function (d) {
+        const b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(d[0] === dil), metin: d[1] });
+        b.onclick = function () { depo.yaz('tesbihatDil', d[0]); kampCiz(); }; dilSecim.appendChild(b);
+      });
+      kap.appendChild(dilSecim);
+      const m = el('div', { sinif: 'tesbihat-metin' + (dil === 'ar' ? ' arapca' : '') });
+      m.innerHTML = dil === 'ar' ? x.ar : x.html;   // tesbihat.json uygulamayla gelir; etiketleri temizlenmiş (p, br, span.tb)
+      kap.appendChild(m);
+      kap.appendChild(el('div', { sinif: 'baska-vakit' }, [el('div', { sinif: 'not', metin: 'Başka vakit' }), diger]));
+    }).catch(function () { kap.textContent = ''; kap.appendChild(el('p', { sinif: 'bos', metin: 'Tesbihat yüklenemedi.' })); });
+  }
   /** Birden çok ekibi gören (K rehberi: lise + ortaokul; org) program ve bilgide ekip seçer. */
   function kampEkipSecici(ic, liste) {
     if (liste.length < 2) return;
@@ -3076,6 +3147,11 @@
     if (!bl.some(function (x) { return x.ad === kampEkipSec; })) kampEkipSec = bl[0].ad;
     kampEkipSecici(ic, bl);
     const b = bl.filter(function (x) { return x.ad === kampEkipSec; })[0];
+    const okk = el('div', { sinif: 'kp-bl' });
+    okk.appendChild(el('h4', { metin: 'Okunacaklar' }));
+    okk.appendChild(kampOkuDugmeler([{ tur: 'tesbihat', et: 'Tesbihat', vakit: '' }, { tur: 'herkul', k: 'cevsen' }, { tur: 'herkul', k: 'kuran' }, { tur: 'herkul', k: 'dua' }, { tur: 'zikir', et: 'Zikir listesi', ekip: b.ad }]));
+    okk.appendChild(el('p', { metin: 'Tesbihat ve zikir listesi internetsiz açılır; Cevşen, Kur’an ve dualar Herkul’dan gelir, internet gerekir.' }));
+    ic.appendChild(okk);
     b.bolumler.forEach(function (bo) {
       const k = el('div', { sinif: 'kp-bl' }), l = el(bo.t === 'sirali' ? 'ol' : 'ul', {});
       k.appendChild(el('h4', { metin: bo.b })); bo.m.forEach(function (m) { l.appendChild(el('li', { metin: m })); }); k.appendChild(l); ic.appendChild(k);
@@ -3115,7 +3191,7 @@
     });
   }
   function kampAc() {
-    history.pushState({ alt: 'kamp' }, ''); goster('kamp');
+    kampOku = null; history.pushState({ alt: 'kamp' }, ''); goster('kamp');
     const eski = !DEMO && onbellekAl('kamp');
     if (eski && eski.ok) { kampVeri = eski; kampCiz(); } else $('kampIcerik').innerHTML = '<div class="yukleniyor"></div>';
     kampYukle();
@@ -3164,6 +3240,7 @@
   }
   function kampCiz() {
     const ic = $('kampIcerik'); let s = kampVeri; ic.textContent = '';
+    if (kampOku) { kampOkuCiz(ic); return; }
     // 16 Ara: iki tarafı da gören (org, test) en üstten Erkekler / Kızlar seçer; bütün sekmeler seçilen tarafa göre süzülür.
     const taraflar = (s.gruplar || []).reduce(function (a, g) { if (a.indexOf(g.charAt(0)) < 0) a.push(g.charAt(0)); return a; }, []);
     if (taraflar.length > 1) {
