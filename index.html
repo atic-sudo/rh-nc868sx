@@ -2407,7 +2407,7 @@
       sec.addEventListener('change', function () { depo.yaz('grup', sec.value); $('icerik').innerHTML = '<div class="yukleniyor"></div>'; yenile(); });
       alan.appendChild(el('label', { sinif: 'grup-sec' }, [etiket, ikon('asagi'), sec]));
     }
-    $('kim').textContent = kisi && kisi.ad ? kisi.ad + (kisi.rol === 'rehber' ? ' · rehber' : kisi.rol === 'org' ? ' · org sorumlusu' : kisi.rol === 'musahit' ? ' · müşahit' : kisi.rol === 'akademik' ? ' · akademik' : '') : '';
+    $('kim').textContent = kisi && kisi.ad ? kisi.ad + (kisi.rol === 'rehber' ? ' · rehber' : kisi.aka ? ' · akademik mesul' : kisi.rol === 'org' ? ' · org sorumlusu' : kisi.rol === 'musahit' ? ' · müşahit' : kisi.rol === 'akademik' ? ' · akademik' : '') : '';
   }
 
   /** "16 Ekim Cuma · Daire 5 · ✅ onaylandı" → metin + rozet */
