@@ -251,6 +251,14 @@
     .kt-ver > div { display: flex; gap: 8px; justify-content: flex-end; }
     .kt-ver button.kt-tamam { background: var(--ana); color: var(--ana-zemin); border-color: var(--ana); }
     .kt-ver button.kt-vaz { background: none; border-color: var(--cizgi); color: var(--soluk); }
+    .kt-ekle-ac { display: block; width: 100%; margin: 0 0 12px; padding: 10px 12px; border: 1px dashed var(--ana-cizgi); border-radius: 12px; background: var(--ana-zemin); color: var(--ana); font: inherit; font-size: 14.5px; font-weight: 600; }
+    .kt-ekle { display: flex; flex-direction: column; gap: 8px; background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; }
+    .kt-ekle > div { display: flex; gap: 8px; }
+    .kt-ekle input { flex: 1; min-width: 0; width: 100%; margin: 0; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--bg); color: var(--yazi); }
+    .kt-ekle input::placeholder { text-transform: none; letter-spacing: normal; color: var(--soluk); }
+    .kt-ekle-alt { justify-content: flex-end; }
+    .kt-ekle-alt button { flex: none; border: 1px solid var(--cizgi); border-radius: 10px; padding: 8px 14px; background: none; color: var(--soluk); font: inherit; font-size: 13.5px; font-weight: 600; }
+    .kt-ekle-alt button.kt-tamam { background: var(--ana); color: var(--ana-zemin); border-color: var(--ana); }
     .kt-tablo { display: block; margin: 14px 0 0; font-size: 13.5px; color: var(--ana); font-weight: 600; }
     .kp-tar { font-size: 13px; color: var(--soluk); margin: -6px 0 10px; }
     /* 16 Ara: Bilgi sekmesi (kurallar, getirilecekler, videolar) */
@@ -2919,7 +2927,7 @@
   });
 
   // ---------- Kütüphane (21 Ara 2026): K kitap kataloğu + nüsha başına ödünç (sunucu: Kutuphane.js kutIslem_) ----------
-  let kutVeri = null, kutAra = '', kutKat = '', kutYas = '', kutOdunc = false, kutAcik = '', kutSec = 0, kutSiraNo = 0, kutMesgul = false;
+  let kutVeri = null, kutAra = '', kutKat = '', kutYas = '', kutOdunc = false, kutAcik = '', kutSec = 0, kutSiraNo = 0, kutMesgul = false, kutEkle = false;
   const DEMO_KUT = { ok: true, gruplar: ['K8', 'K9'], gecikme: 21, url: '#', ogr: { K8: ['Örnek Öğrenci 1', 'Örnek Öğrenci 2', 'Örnek Öğrenci 3'], K9: ['Örnek Öğrenci 4', 'Örnek Öğrenci 5'] }, kitaplar: [
     { ad: 'Küçük Prens', yazar: 'Saint-Exupéry', kat: 'Edebiyat', yas: '10+', raf: 'E01', adet: 3, not: '', od: [{ n: 1, g: 'K8', ogr: 'Örnek Öğrenci 2', t: '2026-12-09', gun: 12 }, { n: 3, g: 'K12', t: '2026-11-22', gun: 29 }] },
     { ad: 'Efendiler Efendisi Hazreti Muhammed', yazar: 'Rahime Kaya', kat: 'Siyer', yas: '10+', raf: 'S03', adet: 2, not: 'Asr-ı Saadet Serisi 1', od: [] },
@@ -2941,12 +2949,12 @@
   async function kutYukle(ek) {
     const sira = ++kutSiraNo, yazma = !/islem=kutuphane$/.test(ek);
     let s;
-    if (yazma) { kutMesgul = true; kutListe(); }
+    if (yazma) { kutMesgul = true; kutListe(); const eb = $('kutEkleDugme'); if (eb) { eb.disabled = true; eb.textContent = 'Kaydediliyor…'; } }
     try { s = await islem(ek); } catch (e) { s = null; }
     if (yazma) kutMesgul = false;
     if (sira !== kutSiraNo && !yazma) return;
-    if (s && s.ok) { kutVeri = s; onbellekYaz('kutuphane', s); if (yazma) kutSec = 0; if (!$('kutuphane').hidden) kutCiz(); return; }
-    if (yazma) { kutListe(); alert((s && HATA_METNI[s.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.'); return; }
+    if (s && s.ok) { kutVeri = s; onbellekYaz('kutuphane', s); if (yazma) { kutSec = 0; if (/kutuphaneEkle/.test(ek)) kutEkle = false; } if (!$('kutuphane').hidden) kutCiz(); return; }
+    if (yazma) { kutListe(); const eb = $('kutEkleDugme'); if (eb) { eb.disabled = false; eb.textContent = 'Kitabı ekle'; } alert((s && HATA_METNI[s.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.'); return; }
     if (!kutVeri) { $('kutIcerik').textContent = ''; $('kutIcerik').appendChild(el('p', { sinif: 'not', metin: (s && HATA_METNI[s.hata]) || 'Liste yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.' })); }
   }
   function kutYaz(b, n, grup, ogr) {
@@ -2966,15 +2974,39 @@
     const ic = $('kutIcerik'), s = kutVeri; ic.textContent = '';
     const K = s.kitaplar || [], nusha = K.reduce(function (t, b) { return t + b.adet; }, 0), od = K.reduce(function (t, b) { return t + b.od.length; }, 0);
     const gec = K.reduce(function (t, b) { return t + b.od.filter(function (x) { return x.gun > s.gecikme; }).length; }, 0);
+    const tekil = function (alan) { return K.map(function (b) { return b[alan]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); }); };
+    // Rehber / org: tek tek kitap ekleme formu (toplu yükleme tablodan)
+    const ekleBolum = function () {
+      if (!s.url) return null;
+      if (!kutEkle) { const ac = el('button', { type: 'button', sinif: 'kt-ekle-ac', metin: '+ Kitap ekle' }); ac.addEventListener('click', function () { kutEkle = true; kutCiz(); }); return ac; }
+      const alan = function (ad, etiket, ek) { const i = el('input', Object.assign({ type: 'text', 'aria-label': etiket, placeholder: etiket, autocomplete: 'off', 'data-a': ad }, ek || {})); return i; };
+      const liste = function (id, d) { const l = el('datalist', { id: id }); d.forEach(function (x) { l.appendChild(el('option', { value: x })); }); return l; };
+      const f = el('form', { sinif: 'kt-ekle' }, [el('strong', { metin: 'Yeni kitap' }),
+        alan('kitap', 'Kitap adı', { maxlength: 150 }), alan('yazar', 'Yazar', { maxlength: 100 }),
+        el('div', {}, [alan('kat', 'Kategori', { list: 'kutKatL', maxlength: 40 }), alan('yas', 'Yaş grubu (10+)', { list: 'kutYasL', maxlength: 20 })]),
+        el('div', {}, [alan('raf', 'Raf kodu', { maxlength: 20 }), alan('adet', 'Adet (boşsa 1)', { type: 'number', min: 1, max: 99, inputmode: 'numeric' })]),
+        alan('not', 'Not (isteğe bağlı)', { maxlength: 200 }), liste('kutKatL', tekil('kat')), liste('kutYasL', tekil('yas'))]);
+      const vaz = el('button', { type: 'button', sinif: 'kt-vaz', metin: 'Vazgeç' }), tamam = el('button', { type: 'submit', sinif: 'kt-tamam', id: 'kutEkleDugme', metin: 'Kitabı ekle' });
+      vaz.addEventListener('click', function () { kutEkle = false; kutCiz(); });
+      f.appendChild(el('div', { sinif: 'kt-ekle-alt' }, [vaz, tamam]));
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        const v = {}; f.querySelectorAll('input').forEach(function (i) { v[i.getAttribute('data-a')] = i.value.trim(); });
+        if (!v.kitap) { f.querySelector('input').focus(); return; }
+        if (DEMO) { s.kitaplar.push({ ad: v.kitap, yazar: v.yazar, kat: v.kat, yas: v.yas, raf: v.raf, adet: Math.max(1, +v.adet || 1), not: v.not, od: [] }); kutEkle = false; kutCiz(); return; }
+        kutYukle('&islem=kutuphaneEkle' + Object.keys(v).map(function (a) { return '&' + a + '=' + encodeURIComponent(v[a]); }).join(''));
+      });
+      return f;
+    };
     if (!K.length) {
-      ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz kitap eklenmemiş.' + (s.url ? ' Kitaplar, aşağıdaki tablonun “Kitaplar” sayfasına yazılır: Kitap adı, Yazar, Kategori, Yaş grubu, Raf kodu, Adet.' : ' Kitap listesini rehberiniz ekler.') }));
-      if (s.url) ic.appendChild(el('a', { sinif: 'kt-tablo', href: s.url, target: '_blank', rel: 'noopener', metin: 'Kitap tablosunu aç' }));
+      ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz kitap eklenmemiş.' + (s.url ? ' Kitapları buradan tek tek ekleyebilir ya da tablonun “Kitaplar” sayfasına toplu yazabilirsiniz.' : ' Kitap listesini rehberiniz ekler.') }));
+      const eb = ekleBolum(); if (eb) { eb.style.marginTop = '14px'; ic.appendChild(eb); }
+      if (s.url) ic.appendChild(el('a', { sinif: 'kt-tablo', href: s.url, target: '_blank', rel: 'noopener', metin: 'Toplu yükleme için tabloyu aç' }));
       return;
     }
     const oz = el('p', { sinif: 'kt-oz', metin: K.filter(function (b) { return !b.silik; }).length + ' kitap · ' + nusha + ' nüsha · ' + od + ' ödünçte' });
     if (gec) { oz.appendChild(document.createTextNode(' · ')); oz.appendChild(el('b', { metin: gec + ' gecikmiş' })); }
     ic.appendChild(oz);
-    const tekil = function (alan) { return K.map(function (b) { return b[alan]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); }); };
     const ara = el('input', { type: 'search', placeholder: 'Kitap ya da yazar ara', 'aria-label': 'Kitap ya da yazar ara', autocomplete: 'off' }); ara.value = kutAra;
     ara.addEventListener('input', function () { kutAra = ara.value; kutListe(); });
     const kat = el('select', { 'aria-label': 'Kategori' }), yas = el('select', { 'aria-label': 'Yaş grubu' });
@@ -2984,8 +3016,9 @@
     const odb = el('button', { type: 'button', sinif: kutOdunc ? 'secili' : '', 'aria-pressed': kutOdunc ? 'true' : 'false', metin: 'Ödünçte' });
     odb.addEventListener('click', function () { kutOdunc = !kutOdunc; kutCiz(); });
     ic.appendChild(el('div', { sinif: 'kt-ara' }, [ara, el('div', { sinif: 'kt-suz' }, [kat, yas, odb])]));
+    const eb = ekleBolum(); if (eb) ic.appendChild(eb);
     ic.appendChild(el('div', { id: 'kutListe' }));
-    if (s.url) ic.appendChild(el('a', { sinif: 'kt-tablo', href: s.url, target: '_blank', rel: 'noopener', metin: 'Kitap ekle / düzenle (tablo)' }));
+    if (s.url) ic.appendChild(el('a', { sinif: 'kt-tablo', href: s.url, target: '_blank', rel: 'noopener', metin: 'Toplu ekle / düzenle (tablo)' }));
     kutListe();
   }
   function kutListe() {
@@ -3582,6 +3615,7 @@
   const HATA_METNI = {
     daireDolu: 'Bu daire o saatte az önce başka bir gruba ayrıldı.', daireKapali: 'Bu daire şu an kullanılmıyor.', daireGunde: 'Grubunuz o gün için zaten bir daire ayırdı.', daireSlot: 'Bu saat artık ayrılamıyor.', daireYatili: 'O cuma akşamı dairede yatılı var; ayrılamaz.',
     dolu: 'Bu slot az önce başka bir grup tarafından alındı.', kapali: 'Bu hafta sonu kapalı.',
+    kutVar: 'Bu kitap katalogda zaten var. Nüsha sayısını artırmak için tablodaki Adet sütununu değiştirin.',
     kutKitap: 'Kitap ya da nüsha bulunamadı. Listeyi yenileyip yeniden deneyin.', kutDolu: 'Bu nüsha az önce başka bir öğrenciye verildi.',
     kampKatilim: 'Kampa katılımınız henüz işaretlenmemiş. Mentörünüze haber verin.',
     kilitli: 'Onaylanmış rezervasyon değiştirilemez. Rehberinizle konuşun.', yetki: 'Bu işlem için yetkiniz yok.',
