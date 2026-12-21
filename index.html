@@ -220,6 +220,38 @@
     /* 15 Ara: Kış Kampı — geçici modül, ana ekranda ayrı renkte kart */
     #pano a.satir[data-k="kamp"] { background: var(--kamp-zemin); border-color: var(--kamp-cizgi); }
     #pano a.satir[data-k="kamp"] .ikon-kutu { background: var(--i-kamp); color: var(--i-kamp-c); }
+    /* 21 Ara: Kütüphane (K) — katalog + nüsha başına ödünç */
+    #pano a.satir[data-k="kutuphane"] .ikon-kutu { background: var(--i-okuma); color: var(--i-okuma-c); }
+    .kt-oz { font-size: 13px; color: var(--soluk); margin: -6px 0 12px; }
+    .kt-oz b { color: var(--kirmizi); font-weight: 600; }
+    .kt-ara { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .kt-ara input, .kt-ara select, .kt-ver select { width: 100%; margin: 0; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--cizgi); border-radius: 12px; background: var(--kart); color: var(--yazi); }
+    .kt-ara input::placeholder { text-transform: none; letter-spacing: normal; color: var(--soluk); }
+    .kt-suz { display: flex; gap: 8px; }
+    .kt-suz select { flex: 1; min-width: 0; padding: 8px 10px; font-size: 14px; }
+    .kt-suz button { flex: none; border: 1px solid var(--cizgi); border-radius: 12px; padding: 8px 12px; background: var(--kart); color: var(--yazi); font: inherit; font-size: 14px; }
+    .kt-suz button.secili { background: var(--ana-zemin); border-color: var(--ana-cizgi); color: var(--ana); font-weight: 600; }
+    .kt-k { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; margin-bottom: 8px; overflow: hidden; }
+    .kt-k > button { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 12px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+    .kt-k .kt-ad { flex: 1; min-width: 0; }
+    .kt-k .kt-ad strong { display: block; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+    .kt-k .kt-ad span { display: block; font-size: 13px; color: var(--soluk); margin-top: 2px; }
+    .kt-k .kt-ad em { display: block; font-style: normal; font-size: 13px; font-weight: 600; color: var(--yesil); margin-top: 4px; }
+    .kt-k .kt-ad em.yok { color: var(--soluk); }
+    .kt-k .kt-ad em.gec { color: var(--kirmizi); }
+    .kt-raf { flex: none; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; padding: 4px 8px; border-radius: 8px; background: var(--ana-zemin); color: var(--ana); border: 1px solid var(--ana-cizgi); }
+    .kt-ic { border-top: 1px solid var(--cizgi); padding: 4px 14px 12px; }
+    .kt-not { font-size: 13px; color: var(--soluk); margin: 8px 0 2px; }
+    .kt-n { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--cizgi); font-size: 14px; }
+    .kt-n:last-child { border-bottom: 0; }
+    .kt-n small { display: block; font-size: 12.5px; color: var(--soluk); }
+    .kt-n small.gec { color: var(--kirmizi); font-weight: 600; }
+    .kt-n button, .kt-ver button { flex: none; border: 1px solid var(--ana-cizgi); border-radius: 10px; padding: 7px 12px; background: var(--ana-zemin); color: var(--ana); font: inherit; font-size: 13.5px; font-weight: 600; }
+    .kt-ver { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--cizgi); }
+    .kt-ver > div { display: flex; gap: 8px; justify-content: flex-end; }
+    .kt-ver button.kt-tamam { background: var(--ana); color: var(--ana-zemin); border-color: var(--ana); }
+    .kt-ver button.kt-vaz { background: none; border-color: var(--cizgi); color: var(--soluk); }
+    .kt-tablo { display: block; margin: 14px 0 0; font-size: 13.5px; color: var(--ana); font-weight: 600; }
     .kp-tar { font-size: 13px; color: var(--soluk); margin: -6px 0 10px; }
     /* 16 Ara: Bilgi sekmesi (kurallar, getirilecekler, videolar) */
     .kp-bl { background: var(--kart); border: 1px solid var(--cizgi); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
@@ -1209,6 +1241,11 @@
   </section>
 
   <!-- Okuma takibi (rehber / org): ekipteki bütün öğrenciler, okumayanlar önce -->
+  <section id="kutuphane" hidden>
+    <div class="gezinti"><button class="geri" id="kutGeri" type="button"></button></div>
+    <h1 class="okuma-baslik">Kütüphane</h1>
+    <div id="kutIcerik"></div>
+  </section>
   <section id="kamp" hidden>
     <div class="gezinti"><button class="geri" id="kampGeri" type="button"></button></div>
     <h1 class="okuma-baslik">Kış Kampı</h1>
@@ -1471,7 +1508,8 @@
       takvimOzet();
       ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
         alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : 'Tüm talepler · süreç takibi' }));
-      if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));   // 17 Ara: akademik mesule de açık
+      if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));
+    if (kutGorur()) ic.appendChild(satir({ k: 'kutuphane', ikon: 'kitap', baslik: 'Kütüphane', alt: 'Kitap kataloğu · kim hangi kitabı aldı', url: '#', tikla: kutAc }));   // 17 Ara: akademik mesule de açık
       ic.appendChild(satir({ k: 'yatili', ikon: 'misafir', baslik: 'Yatılı · etüt koçu', alt: 'Yatılı programlarına ders koçu ata', url: '#', tikla: misafirlerAc }));
       ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', alt: 'Size verilenler · not ekle · rehberlik toplantısının bütün açık görevleri', url: '#', tikla: gorevlerAc }));
       sayacGuncelle(v);
@@ -1558,6 +1596,7 @@
       ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', url: '#', tikla: gorevlerAc,
         alt: kisiRolu() === 'mentor' ? 'Toplantılarda verilen görevler · kararlar' : ['rehber', 'org'].indexOf(kisiRolu()) >= 0 ? 'Görevlerim · ekip görevleri · görev / karar ekle' : 'Rehberlik toplantısından · bitince ✓' }));
     if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));
+    if (kutGorur()) ic.appendChild(satir({ k: 'kutuphane', ikon: 'kitap', baslik: 'Kütüphane', alt: 'Kitap kataloğu · kim hangi kitabı aldı', url: '#', tikla: kutAc }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
       alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : kisiRolu() === 'akademik' ? 'Tüm talepler · süreç takibi' : 'Zorlanan öğrenciye ders koçu · süreci takip et' }));
 
@@ -1884,6 +1923,7 @@
     ic.appendChild(satir({ k: 'okuma', ikon: 'kitap', baslik: 'Okuma takibi', url: '#', tikla: okumaTakipAc,
       alt: okT.t ? okT.o + '/' + okT.t + ' öğrenci son iki haftada okudu · kimin okumadığını görün' : 'Öğrenci öğrenci kitap ve sayfa' }));
     if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));
+    if (kutGorur()) ic.appendChild(satir({ k: 'kutuphane', ikon: 'kitap', baslik: 'Kütüphane', alt: 'Kitap kataloğu · kim hangi kitabı aldı', url: '#', tikla: kutAc }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
       alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : 'Ekibin talepleri · süreç takibi' }));
     const yeniRap = yeniRaporSay(s.raporIdler);
@@ -2420,7 +2460,7 @@
   }
 
   function goster(bolum) {
-    const BOLUMLER = ['kurulum', 'pano', 'okuma', 'medya', 'yatili', 'grubum', 'gorevler', 'okumaTakip', 'kamp', 'dersler', 'bulusma', 'takvim', 'toplanti', 'program', 'yardim', 'rapor'];
+    const BOLUMLER = ['kurulum', 'pano', 'okuma', 'medya', 'yatili', 'grubum', 'gorevler', 'okumaTakip', 'kamp', 'kutuphane', 'dersler', 'bulusma', 'takvim', 'toplanti', 'program', 'yardim', 'rapor'];
     const acik = BOLUMLER.filter(function (b) { return !$(b).hidden; })[0];
     BOLUMLER.forEach(function (b) { $(b).hidden = b !== bolum; });
     if (acik && acik !== bolum && acik !== 'kurulum') {   // 16 Kas: ekran geçişi (ana sayfaya dönüş = geri)
@@ -2865,7 +2905,7 @@
     goster('medya');
   }
 
-  [$('geri'), $('medyaGeri'), $('yatiliGeri'), $('grubumGeri'), $('gorevlerGeri'), $('okumaTakipGeri'), $('kampGeri'), $('derslerGeri'), $('bulusmaGeri'), $('takvimGeri'), $('toplantiGeri'), $('programGeri'), $('yardimGeri'), $('raporGeri')].forEach(function (b) {
+  [$('geri'), $('medyaGeri'), $('yatiliGeri'), $('grubumGeri'), $('gorevlerGeri'), $('okumaTakipGeri'), $('kampGeri'), $('kutGeri'), $('derslerGeri'), $('bulusmaGeri'), $('takvimGeri'), $('toplantiGeri'), $('programGeri'), $('yardimGeri'), $('raporGeri')].forEach(function (b) {
     b.appendChild(ikon('sol')); b.appendChild(document.createTextNode('Geri'));
     b.addEventListener('click', function () { history.back(); });
   });
@@ -2877,6 +2917,126 @@
     if ($('pano').hidden && $('kurulum').hidden) { goster('pano'); yenile(); }
     else if (mentorGozu && !$('pano').hidden) rehberDon();   // grup ekranından rehber ana sayfasına
   });
+
+  // ---------- Kütüphane (21 Ara 2026): K kitap kataloğu + nüsha başına ödünç (sunucu: Kutuphane.js kutIslem_) ----------
+  let kutVeri = null, kutAra = '', kutKat = '', kutYas = '', kutOdunc = false, kutAcik = '', kutSec = 0, kutSiraNo = 0, kutMesgul = false;
+  const DEMO_KUT = { ok: true, gruplar: ['K8', 'K9'], gecikme: 21, url: '#', ogr: { K8: ['Örnek Öğrenci 1', 'Örnek Öğrenci 2', 'Örnek Öğrenci 3'], K9: ['Örnek Öğrenci 4', 'Örnek Öğrenci 5'] }, kitaplar: [
+    { ad: 'Küçük Prens', yazar: 'Saint-Exupéry', kat: 'Edebiyat', yas: '10+', raf: 'E01', adet: 3, not: '', od: [{ n: 1, g: 'K8', ogr: 'Örnek Öğrenci 2', t: '2026-12-09', gun: 12 }, { n: 3, g: 'K12', t: '2026-11-22', gun: 29 }] },
+    { ad: 'Efendiler Efendisi Hazreti Muhammed', yazar: 'Rahime Kaya', kat: 'Siyer', yas: '10+', raf: 'S03', adet: 2, not: 'Asr-ı Saadet Serisi 1', od: [] },
+    { ad: 'Momo', yazar: 'Michael Ende', kat: 'Edebiyat', yas: '12+', raf: 'E07', adet: 1, not: '', od: [{ n: 1, g: 'K9', ogr: 'Örnek Öğrenci 4', t: '2026-12-17', gun: 4 }] },
+    { ad: 'Çağ ve Nesil', yazar: 'M. Fethullah Gülen', kat: 'Düşünce', yas: '15+', raf: 'D02', adet: 2, not: '', od: [] },
+    { ad: 'Şeker Portakalı', yazar: 'José Mauro de Vasconcelos', kat: 'Edebiyat', yas: '12+', raf: 'E04', adet: 1, not: '', od: [] }] };
+  function kutGorur() {
+    if (DEMO) return true;
+    try { const k = JSON.parse(depo.al('kisi') || 'null') || {};
+      return ['rehber', 'org', 'test', 'mentor'].indexOf(k.rol) >= 0 && (k.gruplar || []).some(function (g) { return /^K/.test(g); }); } catch (e) { return false; }
+  }
+  function kutAnahtar(b) { return b.ad + '|' + b.yazar; }
+  function kutAc() {
+    kutAcik = ''; kutSec = 0; history.pushState({ alt: 'kutuphane' }, ''); goster('kutuphane');
+    const eski = !DEMO && onbellekAl('kutuphane');
+    if (eski && eski.ok) { kutVeri = eski; kutCiz(); } else if (DEMO) { kutVeri = DEMO_KUT; kutCiz(); return; } else $('kutIcerik').innerHTML = '<div class="yukleniyor"></div>';
+    kutYukle('&islem=kutuphane');
+  }
+  async function kutYukle(ek) {
+    const sira = ++kutSiraNo, yazma = !/islem=kutuphane$/.test(ek);
+    let s;
+    if (yazma) { kutMesgul = true; kutListe(); }
+    try { s = await islem(ek); } catch (e) { s = null; }
+    if (yazma) kutMesgul = false;
+    if (sira !== kutSiraNo && !yazma) return;
+    if (s && s.ok) { kutVeri = s; onbellekYaz('kutuphane', s); if (yazma) kutSec = 0; if (!$('kutuphane').hidden) kutCiz(); return; }
+    if (yazma) { kutListe(); alert((s && HATA_METNI[s.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.'); return; }
+    if (!kutVeri) { $('kutIcerik').textContent = ''; $('kutIcerik').appendChild(el('p', { sinif: 'not', metin: (s && HATA_METNI[s.hata]) || 'Liste yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.' })); }
+  }
+  function kutYaz(b, n, grup, ogr) {
+    if (DEMO) {
+      if (ogr) b.od.push({ n: n, g: grup, ogr: ogr, t: '2026-12-21', gun: 0 }); else b.od = b.od.filter(function (x) { return x.n !== n; });
+      kutSec = 0; kutCiz(); return;
+    }
+    kutYukle('&islem=' + (ogr ? 'kutuphaneVer' : 'kutuphaneIade') + '&kitap=' + encodeURIComponent(b.ad) + '&yazar=' + encodeURIComponent(b.yazar) + '&nusha=' + n +
+      (ogr ? '&kg=' + encodeURIComponent(grup) + '&ogr=' + encodeURIComponent(ogr) : ''));
+  }
+  function kutSecenek(sel, liste, bos, secili) {
+    sel.textContent = '';
+    if (bos) sel.appendChild(el('option', { value: '', metin: bos }));
+    liste.forEach(function (x) { const o = el('option', { value: x, metin: x }); if (x === secili) o.selected = true; sel.appendChild(o); });
+  }
+  function kutCiz() {
+    const ic = $('kutIcerik'), s = kutVeri; ic.textContent = '';
+    const K = s.kitaplar || [], nusha = K.reduce(function (t, b) { return t + b.adet; }, 0), od = K.reduce(function (t, b) { return t + b.od.length; }, 0);
+    const gec = K.reduce(function (t, b) { return t + b.od.filter(function (x) { return x.gun > s.gecikme; }).length; }, 0);
+    if (!K.length) {
+      ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz kitap eklenmemiş.' + (s.url ? ' Kitaplar, aşağıdaki tablonun “Kitaplar” sayfasına yazılır: Kitap adı, Yazar, Kategori, Yaş grubu, Raf kodu, Adet.' : ' Kitap listesini rehberiniz ekler.') }));
+      if (s.url) ic.appendChild(el('a', { sinif: 'kt-tablo', href: s.url, target: '_blank', rel: 'noopener', metin: 'Kitap tablosunu aç' }));
+      return;
+    }
+    const oz = el('p', { sinif: 'kt-oz', metin: K.filter(function (b) { return !b.silik; }).length + ' kitap · ' + nusha + ' nüsha · ' + od + ' ödünçte' });
+    if (gec) { oz.appendChild(document.createTextNode(' · ')); oz.appendChild(el('b', { metin: gec + ' gecikmiş' })); }
+    ic.appendChild(oz);
+    const tekil = function (alan) { return K.map(function (b) { return b[alan]; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).sort(function (a, b) { return a.localeCompare(b, 'tr', { numeric: true }); }); };
+    const ara = el('input', { type: 'search', placeholder: 'Kitap ya da yazar ara', 'aria-label': 'Kitap ya da yazar ara', autocomplete: 'off' }); ara.value = kutAra;
+    ara.addEventListener('input', function () { kutAra = ara.value; kutListe(); });
+    const kat = el('select', { 'aria-label': 'Kategori' }), yas = el('select', { 'aria-label': 'Yaş grubu' });
+    kutSecenek(kat, tekil('kat'), 'Bütün kategoriler', kutKat); kutSecenek(yas, tekil('yas'), 'Bütün yaşlar', kutYas);
+    kat.addEventListener('change', function () { kutKat = kat.value; kutListe(); });
+    yas.addEventListener('change', function () { kutYas = yas.value; kutListe(); });
+    const odb = el('button', { type: 'button', sinif: kutOdunc ? 'secili' : '', 'aria-pressed': kutOdunc ? 'true' : 'false', metin: 'Ödünçte' });
+    odb.addEventListener('click', function () { kutOdunc = !kutOdunc; kutCiz(); });
+    ic.appendChild(el('div', { sinif: 'kt-ara' }, [ara, el('div', { sinif: 'kt-suz' }, [kat, yas, odb])]));
+    ic.appendChild(el('div', { id: 'kutListe' }));
+    if (s.url) ic.appendChild(el('a', { sinif: 'kt-tablo', href: s.url, target: '_blank', rel: 'noopener', metin: 'Kitap ekle / düzenle (tablo)' }));
+    kutListe();
+  }
+  function kutListe() {
+    const ic = $('kutListe'), s = kutVeri; if (!ic || !s) return; ic.textContent = '';
+    const q = kutAra.trim().toLocaleLowerCase('tr');
+    const liste = (s.kitaplar || []).filter(function (b) {
+      return (!q || (b.ad + ' ' + b.yazar + ' ' + b.raf).toLocaleLowerCase('tr').indexOf(q) >= 0) && (!kutKat || b.kat === kutKat) && (!kutYas || b.yas === kutYas) && (!kutOdunc || b.od.length);
+    }).sort(function (a, b) { return a.ad.localeCompare(b.ad, 'tr'); });
+    if (!liste.length) { ic.appendChild(el('p', { sinif: 'not', metin: 'Bu aramaya uyan kitap yok.' })); return; }
+    liste.forEach(function (b) {
+      const an = kutAnahtar(b), raftaki = Math.max(0, b.adet - b.od.filter(function (x) { return x.n <= b.adet; }).length), gecik = b.od.some(function (x) { return x.gun > s.gecikme; });
+      const durum = b.silik ? 'Katalogda yok · ' + b.od.length + ' nüsha öğrencide' : raftaki ? 'Rafta ' + raftaki + (b.adet > 1 ? ' / ' + b.adet : '') : b.adet > 1 ? 'Bütün nüshalar ödünçte' : 'Ödünçte';
+      const bas = el('button', { type: 'button', 'aria-expanded': kutAcik === an ? 'true' : 'false' }, [
+        el('span', { sinif: 'kt-ad' }, [el('strong', { metin: b.ad }), el('span', { metin: [b.yazar, b.kat, b.yas].filter(Boolean).join(' · ') }),
+          el('em', { sinif: gecik ? 'gec' : raftaki ? '' : 'yok', metin: durum + (gecik ? ' · gecikmiş var' : '') })]),
+        b.raf ? el('span', { sinif: 'kt-raf', metin: b.raf }) : null]);
+      bas.addEventListener('click', function () { kutAcik = kutAcik === an ? '' : an; kutSec = 0; kutListe(); });
+      const kart = el('div', { sinif: 'kt-k' }, [bas]);
+      if (kutAcik === an) {
+        const icerik = el('div', { sinif: 'kt-ic' });
+        if (b.not) icerik.appendChild(el('p', { sinif: 'kt-not', metin: b.not }));
+        const nolar = []; for (let n = 1; n <= b.adet; n++) nolar.push(n);
+        b.od.forEach(function (x) { if (nolar.indexOf(x.n) < 0) nolar.push(x.n); });
+        nolar.forEach(function (n) {
+          const o = b.od.filter(function (x) { return x.n === n; })[0], ad = b.adet > 1 || n > 1 ? n + '. nüsha' : 'Kitap';
+          if (!o && kutSec === n) {
+            const gs = el('select', { 'aria-label': 'Grup' }), os = el('select', { 'aria-label': 'Öğrenci' });
+            const doldur = function () { kutSecenek(os, s.ogr[gs.value] || [], 'Öğrenci seçin', ''); };
+            kutSecenek(gs, s.gruplar, '', s.gruplar[0]); doldur(); gs.addEventListener('change', doldur);
+            const ver = el('button', { type: 'button', sinif: 'kt-tamam', metin: kutMesgul ? 'Kaydediliyor…' : 'Ödünç ver' }), vaz = el('button', { type: 'button', sinif: 'kt-vaz', metin: 'Vazgeç' });
+            ver.disabled = kutMesgul;
+            ver.addEventListener('click', function () { if (!os.value) { os.focus(); return; } kutYaz(b, n, gs.value, os.value); });
+            vaz.addEventListener('click', function () { kutSec = 0; kutListe(); });
+            icerik.appendChild(el('div', { sinif: 'kt-ver' }, [el('strong', { metin: ad + ' kime veriliyor?' }), s.gruplar.length > 1 ? gs : null, os, el('div', {}, [vaz, ver])]));
+            return;
+          }
+          const dg = el('button', { type: 'button', metin: o ? 'İade al' : 'Ödünç ver' }); dg.disabled = kutMesgul;
+          dg.addEventListener('click', function () {
+            if (!o) { kutSec = n; kutListe(); return; }
+            if (confirm(b.ad + (b.adet > 1 ? ' (' + n + '. nüsha)' : '') + ' iade alındı olarak işaretlensin mi?')) kutYaz(b, n);
+          });
+          const sol = el('span', {}, [document.createTextNode(ad)]);
+          sol.appendChild(o ? el('small', { sinif: o.gun > s.gecikme ? 'gec' : '', metin: (o.ogr ? o.g + ' · ' + o.ogr : o.g + ' grubunda') + ' · ' + (o.gun ? o.gun + ' gündür' : 'bugün verildi') })
+                            : el('small', { metin: 'Rafta' }));
+          icerik.appendChild(el('div', { sinif: 'kt-n' }, [sol, dg]));
+        });
+        kart.appendChild(icerik);
+      }
+      ic.appendChild(kart);
+    });
+  }
 
   // ---------- Kış Kampı (15 Ara 2026): geçici modül · Katılım sekmesi (Program sonra) ----------
   // Rehber / org kapsamındaki E gruplarını, mentör yalnız kendi grubunu görür ve elle işaretler (sunucu: KampAnket.js kampIslem_).
@@ -3422,6 +3582,7 @@
   const HATA_METNI = {
     daireDolu: 'Bu daire o saatte az önce başka bir gruba ayrıldı.', daireKapali: 'Bu daire şu an kullanılmıyor.', daireGunde: 'Grubunuz o gün için zaten bir daire ayırdı.', daireSlot: 'Bu saat artık ayrılamıyor.', daireYatili: 'O cuma akşamı dairede yatılı var; ayrılamaz.',
     dolu: 'Bu slot az önce başka bir grup tarafından alındı.', kapali: 'Bu hafta sonu kapalı.',
+    kutKitap: 'Kitap ya da nüsha bulunamadı. Listeyi yenileyip yeniden deneyin.', kutDolu: 'Bu nüsha az önce başka bir öğrenciye verildi.',
     kampKatilim: 'Kampa katılımınız henüz işaretlenmemiş. Mentörünüze haber verin.',
     kilitli: 'Onaylanmış rezervasyon değiştirilemez. Rehberinizle konuşun.', yetki: 'Bu işlem için yetkiniz yok.',
     durum: 'Durum değişmiş, liste yenilendi.', yatiliYok: 'Bu ekip için yatılı tablosu henüz kurulmadı.',
