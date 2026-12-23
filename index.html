@@ -362,6 +362,16 @@
     details.kp-ac[open] > summary::after { transform: rotate(-135deg) translateX(-2px); }
     details.kp-ac > summary em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--soluk); }
     details.kp-ac[open] > summary { margin-bottom: 10px; }
+    .kp-vn { display: flex; align-items: center; justify-content: center; gap: 22px; }
+    .kp-vn button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--ana-cizgi); background: var(--ana-zemin); color: var(--ana); font-size: 28px; font-weight: 700; line-height: 1; }
+    .kp-vn button:disabled { opacity: .35; }
+    .kp-vn div { text-align: center; min-width: 96px; } .kp-vn b { display: block; font-size: 46px; line-height: 1; font-variant-numeric: tabular-nums; } .kp-vn span { font-size: 13px; color: var(--soluk); }
+    .kp-vs input[type=range] { width: 100%; margin: 14px 0 2px; accent-color: var(--ana); } .kp-vs .kp-mv { text-align: center; margin-top: 6px; }
+    .kp-vr { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--cizgi); }
+    .kp-vr i { flex: none; min-width: 44px; padding: 4px 0; border-radius: 9px; text-align: center; font-style: normal; font-weight: 800; font-size: 14px; background: var(--ana-zemin); color: var(--ana); font-variant-numeric: tabular-nums; }
+    .kp-vr.v i { background: #f6dcd9; color: #9a2b22; } .kp-vr.s i { background: #fbecb4; color: #7a5a00; }
+    .kp-vr b { display: block; font-size: 15px; } .kp-vr span { font-size: 13.5px; line-height: 1.4; color: var(--soluk); }
+    details.kp-ac ol, details.kp-ac ul { margin: 0; padding-left: 20px; } details.kp-ac li { margin-bottom: 7px; line-height: 1.4; font-size: 14.5px; }
     .kp-on { background: var(--ana-zemin); border-color: var(--ana-cizgi); }
     .kp-on q { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; quotes: '“' '”'; margin-bottom: 4px; }
     .kp-ck button.kp-soz { font-weight: 700; border-width: 2px; border-color: var(--ana-cizgi); }
@@ -3423,6 +3433,64 @@
     });
     ic.appendChild(fl);
   }
+  /** 23 Ara (Tuğrul): Vampir-Köylü oyunu. Oyuncu sayısı 7–25 arası ayarlanır; roller, kâğıtlar, gece sırası ve süreler sayıya göre değişir. Yalnız istemci. */
+  let kampVkN = 0;
+  function kampVkKur(n) {
+    const v = n <= 9 ? 2 : n <= 13 ? 3 : n <= 17 ? 4 : n <= 21 ? 5 : 6, R = [];
+    const bas = n >= 22 ? 1 : 0;
+    if (bas) R.push({ k: 'bas', ad: 'Baş vampir', n: 1, t: 'v', ne: 'Vampirlerden biridir. Dedektif ona bakarsa “köylü” cevabını alır.' });
+    R.push({ k: 'vampir', ad: 'Vampir', n: v - bas, t: 'v', ne: 'Geceleri birbirlerini tanırlar ve birlikte bir kişi seçerler; o kişi oyundan çıkar. Gündüz köylü gibi davranırlar.' });
+    R.push({ k: 'doktor', ad: 'Doktor', n: 1, t: 'o', ne: 'Her gece bir kişiyi korur (kendisi de olabilir). Vampirler o kişiyi seçtiyse kimse oyundan çıkmaz. Aynı kişiyi iki gece üst üste koruyamaz.' });
+    R.push({ k: 'dedektif', ad: 'Dedektif', n: 1, t: 'o', ne: 'Her gece bir kişiyi gösterir; anlatıcı başıyla “vampir” ya da “değil” diye cevap verir.' });
+    if (n >= 10) R.push({ k: 'avci', ad: 'Avcı', n: 1, t: 'o', ne: 'Oyundan çıkarken (gece ya da oylamayla) bir kişiyi seçer; o da oyundan çıkar.' });
+    if (n >= 13) R.push({ k: 'muhtar', ad: 'Muhtar', n: 1, t: 'o', ne: 'Oylamada oyu iki sayılır. İsterse kimliğini açıklar; açıklarsa vampirlerin hedefi olur.' });
+    if (n >= 16) R.push({ k: 'soytari', ad: 'Soytarı', n: 1, t: 's', ne: 'Tek başına oynar. Gündüz oylamasıyla elenirse oyunu o kazanır; bu yüzden şüphe çekmeye çalışır.' });
+    if (n >= 19) R.push({ k: 'ikiz', ad: 'İkiz kardeş', n: 2, t: 'o', ne: 'İki köylüdür. İlk gece birbirlerini tanırlar; birbirlerinin köylü olduğundan emindirler.' });
+    const ozel = R.reduce(function (a, r) { return a + r.n; }, 0);
+    R.push({ k: 'koylu', ad: 'Köylü', n: n - ozel, t: 'o', ne: 'Özel gücü yoktur. Gündüz konuşarak ve oy vererek vampirleri bulmaya çalışır.' });
+    return { v: v, R: R, var: function (k) { return R.some(function (r) { return r.k === k; }); }, sure: n <= 10 ? 3 : n <= 16 ? 4 : 5 };
+  }
+  function kampVkCiz(ic) {
+    if (!kampVkN) { try { kampVkN = parseInt(localStorage.getItem('kampVkN'), 10) || 0; } catch (e) {} if (!(kampVkN >= 7 && kampVkN <= 25)) kampVkN = 10; }
+    const n = kampVkN, K = kampVkKur(n);
+    const ayar = function (d) { kampVkN = Math.max(7, Math.min(25, n + d)); try { localStorage.setItem('kampVkN', kampVkN); } catch (e) {} kampCiz(); };
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Oyuncu sayısını seçin; roller ve kurallar ona göre değişir. Anlatıcı sayıya dâhil değildir.' }));
+    const sy = el('div', { sinif: 'kp-bl kp-vs' }), az = el('button', { type: 'button', metin: '−', 'aria-label': 'Azalt' }), cok = el('button', { type: 'button', metin: '+', 'aria-label': 'Artır' });
+    az.disabled = n <= 7; cok.disabled = n >= 25; az.addEventListener('click', function () { ayar(-1); }); cok.addEventListener('click', function () { ayar(1); });
+    const kay = el('input', { type: 'range', min: '7', max: '25', step: '1', value: String(n), 'aria-label': 'Oyuncu sayısı' });
+    kay.addEventListener('change', function () { ayar(parseInt(kay.value, 10) - n); });
+    sy.appendChild(el('div', { sinif: 'kp-vn' }, [az, el('div', {}, [el('b', { metin: String(n) }), el('span', { metin: 'oyuncu' })]), cok])); sy.appendChild(kay);
+    sy.appendChild(el('p', { sinif: 'kp-mv', metin: K.v + ' vampir · ' + (n - K.v - (K.var('soytari') ? 1 : 0)) + ' köylü tarafı' + (K.var('soytari') ? ' · 1 soytarı' : '') + ' · bir tur yaklaşık ' + (K.sure + 2) + ' dk' }));
+    ic.appendChild(sy);
+    const rl = el('div', { sinif: 'kp-bl' }); rl.appendChild(el('h4', { metin: 'Roller' }));
+    K.R.forEach(function (r) { rl.appendChild(el('div', { sinif: 'kp-vr ' + r.t }, [el('i', { metin: r.n + ' ×' }), el('div', {}, [el('b', { metin: r.ad }), el('span', { metin: r.ne })])])); });
+    ic.appendChild(rl);
+    const bol = function (ad, tur, m, acik) {
+      const k = el('details', { sinif: 'kp-bl kp-ac' }); if (acik) k.open = true; k.appendChild(el('summary', { metin: ad }));
+      const l = el(tur, {}); m.filter(Boolean).forEach(function (x) { l.appendChild(el('li', { metin: x })); }); k.appendChild(l); ic.appendChild(k);
+    };
+    bol('Hazırlık', 'ul', [
+      'Küçük kâğıtlara şunları yazıp katlayın: ' + K.R.map(function (r) { return r.n + ' × ' + r.ad.toLocaleUpperCase('tr'); }).join(', ') + '. Toplam ' + n + ' kâğıt.',
+      'Bir kişi anlatıcı olur (ilk oyunda mentör). Anlatıcı oynamaz; oyunu yönetir ve herkesin rolünü bilir.',
+      'Herkes halka olur, bir kâğıt çeker, kimseye göstermeden okur ve saklar.',
+      n >= 20 ? 'Kalabalık grupta anlatıcıya bir yardımcı verin; ' + (n >= 22 ? 'isterseniz iki ayrı halka kurun, oyun daha akıcı olur.' : 'yardımcı oyundan çıkanları ve oyları takip eder.') : '']);
+    const gece = ['Anlatıcı: “Gece oldu, herkes gözlerini kapatsın.”',
+      K.var('ikiz') ? 'Yalnız ilk gece: “İkizler gözlerini açsın.” Birbirlerini görür, kapatırlar.' : '',
+      '“Vampirler gözlerini açsın.” Sessizce, işaretle bir kişi seçerler; gözlerini kapatırlar.',
+      '“Doktor gözlerini açsın.” Koruyacağı kişiyi gösterir; kapatır.',
+      '“Dedektif gözlerini açsın.” Bir kişiyi gösterir; anlatıcı başıyla evet ya da hayır der' + (K.var('bas') ? ' (baş vampir için “hayır”).' : '.'),
+      'Anlatıcı, rolü oyundan çıkmış olsa bile her rolü çağırır; yoksa kimin çıktığı anlaşılır.'];
+    bol('Gece', 'ol', gece, true);
+    bol('Gündüz', 'ol', ['Anlatıcı: “Sabah oldu.” Gece kimin oyundan çıktığını söyler; doktor koruduysa “Bu gece kimseye bir şey olmadı.” der.',
+      'Oyundan çıkan rolünü açıklamaz ve artık konuşmaz' + (K.var('avci') ? ' (avcı hariç: çıkarken bir kişiyi seçer).' : '.'),
+      'Herkes ' + K.sure + ' dakika tartışır: kim şüpheli, neden?',
+      'Oylama: anlatıcı sayar, herkes aynı anda birini gösterir. En çok oy alan elenir' + (K.var('muhtar') ? '; muhtarın oyu iki sayılır.' : '.'),
+      'Eşitlik olursa eşit oy alanlar 30’ar saniye savunma yapar ve yeniden oylanır; yine eşitse kimse elenmez.',
+      K.var('soytari') ? 'Elenen kişi soytarıysa oyun biter, soytarı kazanır.' : '',
+      'Sonra yeniden gece olur.']);
+    bol('Kim kazanır', 'ul', ['Köylüler: bütün vampirler elenince.', 'Vampirler: sayıları kalan köylülerin sayısına eşit olunca.', K.var('soytari') ? 'Soytarı: gündüz oylamasıyla elenirse (gece çıkarsa kazanamaz).' : '']);
+    bol('Oyun adabı', 'ul', ['Gece gözler gerçekten kapalı; ses ve hareketle ipucu verilmez.', 'Kâğıt kimseye gösterilmez; yemin edilmez.', 'Oyundan çıkan sessiz kalır, yüz ifadesiyle de ipucu vermez.', 'Bu bir oyundur: tartışma oyunla kalır, kimse kırılmaz.']);
+  }
   /** 23 Ara: E Lise okuma-münazarası: maç çizelgesi, önerme, akış, kurallar, jüri (içerik sunucudan). */
   function kampMunazaraCiz(ic, m) {
     ic.appendChild(el('p', { sinif: 'kp-tar', metin: m.ozet }));
@@ -3640,17 +3708,21 @@
     const bar = el('div', { sinif: 'g-sekme kp-sk', role: 'tablist' });
     if (s.ogrenci && kampSekme === 'katilim') kampSekme = 'gunluk';
     const munGor = !!s.munazara && (typeof kampTaraf === 'undefined' || kampTaraf !== 'K');   // yalnız E Lise'yi görenler
+    const vkGor = kampTaraf !== 'K' && (s.gruplar || []).some(function (g) { return String(g).charAt(0) === 'E'; });   // 23 Ara: oyun sekmesi, erkek tarafı
+    if (kampSekme === 'vk' && !vkGor) kampSekme = s.ogrenci ? 'gunluk' : 'katilim';
     if (kampSekme === 'munazara' && !munGor) kampSekme = s.ogrenci ? 'gunluk' : 'katilim';
-    (s.ogrenci ? [] : [['katilim', 'Katılım']]).concat([['gunluk', s.ogrenci ? 'Çetelem' : 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program'], ['bilgi', 'Bilgi']]).concat(munGor ? [['munazara', 'Münazara']] : []).forEach(function (x) {
+    (s.ogrenci ? [] : [['katilim', 'Katılım']]).concat([['gunluk', s.ogrenci ? 'Çetelem' : 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program'], ['bilgi', 'Bilgi']]).concat(munGor ? [['munazara', 'Münazara']] : []).concat(vkGor ? [['vk', 'Vampir-Köylü']] : []).forEach(function (x) {
       const b = el('button', { type: 'button', sinif: kampSekme === x[0] ? 'secili' : '', metin: x[1] });
       b.addEventListener('click', function () { kampSekme = x[0]; kampAcik = ''; kampCiz(); }); bar.appendChild(b);
     });
     ic.appendChild(bar);
+    { const sc = bar.querySelector('.secili'); if (sc) bar.scrollLeft = Math.max(0, sc.offsetLeft - (bar.clientWidth - sc.offsetWidth) / 2); }   // seçili sekme görünür kalsın
     if (kampSekme === 'gunluk') { kampGunlukCiz(ic, s); return; }
     if (kampSekme === 'sira') { kampSiraCiz(ic, s); return; }
     if (kampSekme === 'program') { kampProgramCiz(ic, s); return; }
     if (kampSekme === 'bilgi') { kampBilgiCiz(ic, s); return; }
     if (kampSekme === 'munazara') { kampMunazaraCiz(ic, s.munazara); return; }
+    if (kampSekme === 'vk') { kampVkCiz(ic); return; }
     const L = s.liste.filter(function (o) { return !o.y; }), buyuk = s.liste.filter(function (o) { return o.y; }), say = function (f) { return L.filter(f).length; }, gelen = L.filter(function (o) { return o.cevap === 'e'; });
     const oz = el('div', { sinif: 'kp-oz' });
     [[gelen.length, 'Katılıyor'], [say(function (o) { return o.cevap === 'h'; }), 'Katılamıyor'], [say(function (o) { return !o.cevap; }), 'Cevap yok']].forEach(function (x) {
