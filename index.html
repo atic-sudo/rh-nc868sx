@@ -345,6 +345,25 @@
     @keyframes kp-tik { 0% { opacity: 0; transform: scale(.1) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.35) rotate(6deg); } 100% { transform: none; } }
     @keyframes kp-say { 0% { transform: scale(1); } 40% { transform: scale(1.16); color: var(--yesil); } 100% { transform: scale(1); } }
     @media (prefers-reduced-motion: reduce) { .kp-pop, .kp-alt button.secili.kp-pop::before, .kp-son b.art { animation: none; } }
+    .g-sekme.kp-sk { overflow-x: auto; scrollbar-width: none; } .g-sekme.kp-sk::-webkit-scrollbar { display: none; } .g-sekme.kp-sk button { flex: 1 0 auto; padding: 8px 9px; white-space: nowrap; }
+    .kp-mg { margin: 10px 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--soluk); }
+    .kp-mg:first-of-type { margin-top: 0; }
+    .kp-mc { display: flex; gap: 10px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--cizgi); font-size: 14.5px; line-height: 1.35; }
+    .kp-mc time { flex: none; min-width: 46px; font-weight: 700; color: var(--ana); font-variant-numeric: tabular-nums; }
+    .kp-mc b { flex: none; }
+    .kp-mc span { color: var(--soluk); }
+    .kp-mc time + span { color: inherit; }
+    .kp-my { border: 2px solid var(--ana-cizgi); } .kp-my ol { padding-left: 20px; margin: 0; } .kp-my li { margin-bottom: 8px; line-height: 1.4; font-size: 14.5px; }
+    .kp-on .kp-mc time { min-width: 26px; } .kp-on .kp-mv { margin: 0 0 10px; }
+    .kp-mt { width: 100%; border-collapse: collapse; font-size: 13.5px; } .kp-mt th, .kp-mt td { padding: 7px 4px; border-top: 1px solid var(--cizgi); text-align: center; font-variant-numeric: tabular-nums; } .kp-mt tr:first-child th { border-top: 0; color: var(--ana); font-size: 12.5px; } .kp-mt th:first-child { text-align: left; font-weight: 600; } .kp-mt tr:last-child th, .kp-mt tr:last-child td { font-weight: 700; }
+    details.kp-ac > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--ana); }
+    details.kp-ac > summary::-webkit-details-marker { display: none; }
+    details.kp-ac > summary::after { content: ''; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+    details.kp-ac[open] > summary::after { transform: rotate(-135deg) translateX(-2px); }
+    details.kp-ac > summary em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--soluk); }
+    details.kp-ac[open] > summary { margin-bottom: 10px; }
+    .kp-on { background: var(--ana-zemin); border-color: var(--ana-cizgi); }
+    .kp-on q { display: block; font-size: 16px; font-weight: 600; line-height: 1.35; quotes: '“' '”'; margin-bottom: 4px; }
     .kp-ck button.kp-soz { font-weight: 700; border-width: 2px; border-color: var(--ana-cizgi); }
     .kp-tebrik { margin: 0 0 12px; padding: 14px 16px; border-radius: 14px; color: #16204a; background: linear-gradient(135deg, #fbe7a1, #f7c9a8 55%, #f3a9a0); box-shadow: 0 4px 14px rgba(240, 150, 90, .28); }
     .kp-tebrik b { display: block; font-size: 18px; margin-bottom: 3px; }
@@ -3097,7 +3116,7 @@
     try { const k = JSON.parse(depo.al('kisi') || 'null') || {};
       return (['rehber', 'org', 'test', 'mentor'].indexOf(k.rol) >= 0 || (k.rol === 'akademik' && k.mesul)) && (k.gruplar || []).some(function (g) { return /^[EK]/.test(g); }); } catch (e) { return false; }
   }
-  const DEMO_KAMP = { ok: true, gruplar: ['E8', 'E10', 'E11'], liste: [
+  const DEMO_KAMP = { ok: true, munazara: {"ad": "Okuma-münazara", "ozet": "Cuma ve cumartesi 15:15 · dört takım, her takımın başında bir mentör", "maclar": [{"gun": "Cuma · 25 Aralık", "m": [["15:15", "1. yarı final", "A – B"], ["15:37", "2. yarı final", "C – D"]]}, {"gun": "Cumartesi · 26 Aralık", "m": [["15:15", "Üçüncülük maçı", "yarı finali kaybedenler"], ["15:30", "Final", "yarı finali kazananlar"]]}], "onermeNot": "Hangi maçta hangi önermenin tartışılacağını mentörler seçer ve o sabah kitap saatinde duyurur.", "onerme": [{"b": "Okuma ve öğrenme", "m": ["Bir kitabı derinlemesine okumak, on kitabı hızlıca okumaktan iyidir.", "Yapay zekâ çağında kitap okumanın önemi azalmıştır.", "İnsanı okuduğu kitaplar değil, yanındaki insanlar şekillendirir.", "İnsan hayat tecrübesinden, kitaplardan öğrendiğinden fazlasını öğrenir."]}, {"b": "Kanada’da genç olmak", "m": ["İnancını yaşamak, azınlık olduğun yerde daha kolaydır.", "Burada büyüyen bir genç için Türkçeyi korumak, İngilizcede ustalaşmaktan önemlidir.", "Arkadaş çevresi insanı aileden daha çok etkiler."]}, {"b": "Teknoloji", "m": ["Sosyal medya gençleri birbirine yaklaştırmaktan çok uzaklaştırıyor.", "Bilgisayar oyunları vakit kaybıdır.", "Yapay zekâ insanları daha üretken ama daha az yaratıcı yapıyor."]}, {"b": "Karakter", "m": ["Disiplin, yetenekten önemlidir.", "İyi niyet, sonuçtan önemlidir.", "Hatayı yüzüne söyleyen dost, susan dosttan iyidir.", "Başarısızlık, başarıdan daha iyi bir öğretmendir.", "Sevilmektense saygı görmek daha önemlidir."]}, {"b": "Hizmet ve gelecek", "m": ["İnsan önce kendini yetiştirmeli, sonra topluma hizmet etmelidir.", "Topluma en büyük hizmet, işinde çok başarılı olmaktır.", "Lider doğulur, sonradan olunmaz."]}], "bolumler": [{"b": "Mentörler için: nasıl kurulur", "t": "sirali", "y": 1, "m": ["Takımlar (perşembe akşamı ya da cuma sabahı): 19 öğrenciyi dört takıma bölün (5, 5, 5, 4). İki grubu karıştırın, iyi konuşanları takımlara dağıtın. Takımlara A, B, C, D deyin; her mentör bir takımı alır.", "Önermeler: listeden dört önerme seçin (iki yarı final, üçüncülük, final). O günün önermelerini sabah 10:00’daki kitap saatinde duyurun; takımlar 12:30’daki serbest zamanda hazırlansın.", "Taraf kurası (her maçın başında): iki küçük kâğıda “SAVUNUR” ve “KARŞI ÇIKAR” yazıp katlayın; iki takımdan birer kişi kâğıt çeker. Yazı tura da olur.", "Roller: o maçta takımı oynamayan iki mentör jüridir; biri aynı zamanda süreyi tutar ve sözü verir. Takımı oynayan mentörler takımının yanında oturur ama maç sırasında yardım etmez.", "Süre: telefonun kronometresiyle tutun. Süre bitince “süre” deyin; konuşan cümlesini tamamlar, devam ederse 1 puan kesilir.", "Puan kâğıdı: her jüri boş bir kâğıda iki sütun (iki takım) ve dört satır (kitaba dayanma, gerekçe, dinleme ve cevap, üslup ve adab) çizer; her kutuya 1–5 yazar. Kesintileri ve herkes konuştuysa +2’yi altına not eder.", "Seyirci oyu: maç bitince oynamayan iki takıma “Hangi takım daha ikna ediciydi?” diye sorun, elleri sayın. Çok el alan takıma +3 yazın.", "Sonuç: iki jürinin puanlarını toplayın, seyirci oyunu ekleyin, kazananı ve maçın konuşmacısını hemen açıklayın.", "Cumartesi: yarı finali kaybedenler 15:15’te üçüncülük maçını, kazananlar 15:30’da finali oynar. Süreler “Bir maçın akışı” tablosunda.", "Hazırlanacaklar: kura kâğıtları, jüri için kâğıt ve kalem, bir telefon kronometresi."]}, {"b": "Nasıl hazırlanırız", "t": "liste", "m": ["Önerme sabah 10:00’daki kitap saatinde duyurulur.", "Takımlar 12:30’daki serbest zamanda mentörüyle hazırlanır.", "Kim savunacak, kim karşı çıkacak maçın başında kurayla belli olur; iki tarafı da hazırlayın.", "Ortak kitap yok: herkes kendi okuduğu kitaptan en az bir alıntı ya da örnek getirir."]}, {"b": "İyi bir argüman üç soruya cevap verir", "t": "liste", "m": ["Ne düşünüyorsun?", "Neden böyle düşünüyorsun?", "Bunu hangi örnekle destekliyorsun?", "Örnek: “Disiplin yetenekten önemlidir. Çünkü yetenek başlangıçta avantaj sağlar ama düzenli çalışmayan gelişemez. Çok yetenekli olup antrenman yapmayan sporcu, düzenli çalışan daha az yetenekli sporcunun gerisinde kalır.”"]}, {"b": "Bir maçın akışı", "t": "tablo", "bas": ["", "Yarı final", "Üçüncülük", "Final"], "m": [["Taraf kurası", "1 dk", "1 dk", "1 dk"], ["Açılış", "2 + 2", "1 + 1", "3 + 3"], ["Serbest tartışma", "9 dk", "7 dk", "15 dk"], ["Kapanış", "2 + 2", "1 + 1", "2 + 2"], ["Jüri ve sonuç", "4 dk", "3 dk", "4 dk"], ["Toplam", "22 dk", "15 dk", "30 dk"]], "not": ["Açılış: takım neyi, neden savunduğunu anlatır.", "Serbest tartışma: takımlar sırayla konuşur, soru sorar, karşı tarafın iddiasına cevap verir; her konuşma en çok 1 dk.", "Kapanış: en güçlü gerekçeler özetlenir; o ana kadar konuşmamış biri yapar."]}, {"b": "Kurallar", "t": "liste", "m": ["Aynı kişi arka arkaya iki kez söz alamaz.", "İki günün sonunda herkes en az bir kez konuşmuş olmalı.", "Söz kesilmez; karşı taraf bitirince cevap verilir.", "Fikre itiraz edilir, kişiye değil.", "Oynamayan takımlar sessizce dinler; sonunda oy kullanır."]}, {"b": "Jüri", "t": "liste", "m": ["Jüri lise mentörleridir. O maçta takımı oynayan mentör puan vermez; puanı diğer iki mentör, birbirinden bağımsız verir.", "Jüri kendi katıldığı görüşü değil, görüşünü en iyi savunan takımı seçer.", "Oynamayan iki takım seyircidir ve maç sonunda el kaldırarak oy kullanır.", "Jüri her maçın sonunda “maçın konuşmacısı”nı da seçer."]}, {"b": "Puanlama", "t": "sure", "m": [["5 puan", "Kitaba dayanma: kendi okuduğundan alıntı ve örnek getirme"], ["5 puan", "Gerekçenin gücü: iddia açık mı, delili var mı"], ["5 puan", "Dinleme ve cevap: karşı tarafın söylediğine cevap verme"], ["5 puan", "Üslup ve adab: saygı, süreye uyma, takım çalışması"], ["+3", "Seyirci oyu: daha çok el kalkan takıma"], ["+2", "Takımın bütün üyeleri en az bir kez konuştuysa"], ["−1", "Söz kesme ya da süreyi aşma (her seferinde)"], ["−2", "Fikre değil kişiye yönelik söz"]]}, {"b": "Sonuç", "t": "liste", "m": ["Her jüri üyesi her takıma 20 üzerinden puan verir; iki jürinin toplamı 40. Seyirci oyu ve ek puanla en çok 45.", "Puanı yüksek olan kazanır. Eşitlikte “dinleme ve cevap” puanı yüksek olan kazanır; o da eşitse jüri ortak karar verir.", "Kazanan takım ve maçın konuşmacıları cumartesi 21:30’daki ödül töreninde anılır. Münazara çetele puanına yansımaz."]}]}, gruplar: ['E8', 'E10', 'E11'], liste: [
     { g: 'E8', ad: 'Örnek Öğrenci 1', cevap: 'e', konak: 'a', ulasim: 0, ucret: 1, kay: 'elle' },
     { g: 'E10', ad: 'Örnek Öğrenci 2', cevap: 'e', konak: 'g', ulasim: 1, ucret: 0, kay: 'veli' },
     { g: 'E10', ad: 'Örnek Öğrenci 3', cevap: 'h', konak: '', ulasim: 0, ucret: 0, kay: 'elle' },
@@ -3404,6 +3423,35 @@
     });
     ic.appendChild(fl);
   }
+  /** 23 Ara: E Lise okuma-münazarası: maç çizelgesi, önerme, akış, kurallar, jüri (içerik sunucudan). */
+  function kampMunazaraCiz(ic, m) {
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: m.ozet }));
+    const mk = el('div', { sinif: 'kp-bl' }); mk.appendChild(el('h4', { metin: 'Maçlar' }));
+    m.maclar.forEach(function (g) {
+      mk.appendChild(el('p', { sinif: 'kp-mg', metin: g.gun }));
+      g.m.forEach(function (x) { mk.appendChild(el('div', { sinif: 'kp-mc' }, [el('time', { metin: x[0] }), el('b', { metin: x[1] }), el('span', { metin: x[2] })])); });
+    });
+    ic.appendChild(mk);
+    ic.appendChild(el('p', { sinif: 'kp-mv', metin: 'Ayrıntı için başlıklara dokunun.' })).style.margin = '0 2px 10px';
+    const on = el('details', { sinif: 'kp-bl kp-on kp-ac' }); on.appendChild(el('summary', { metin: 'Önermeler' }, [el('em', { metin: (m.onerme || []).reduce(function (a, g) { return a + g.m.length; }, 0) + ' önerme' })]));
+    if (m.onermeNot) on.appendChild(el('p', { sinif: 'kp-mv', metin: m.onermeNot }));
+    let no = 0;
+    (m.onerme || []).forEach(function (g) {
+      on.appendChild(el('p', { sinif: 'kp-mg', metin: g.b }));
+      g.m.forEach(function (x) { no++; on.appendChild(el('div', { sinif: 'kp-mc' }, [el('time', { metin: no + '.' }), el('span', { metin: x })])); });
+    });
+    ic.appendChild(on);
+    m.bolumler.forEach(function (bo) {
+      const k = el('details', { sinif: 'kp-bl kp-ac' + (bo.y ? ' kp-my' : '') }); k.appendChild(el('summary', { metin: bo.b }));
+      if (bo.t === 'tablo') {
+        const t = el('table', { sinif: 'kp-mt' }), hr = el('tr', {}); bo.bas.forEach(function (x) { hr.appendChild(el('th', { metin: x })); }); t.appendChild(hr);
+        bo.m.forEach(function (r) { const tr = el('tr', {}); r.forEach(function (x, i) { tr.appendChild(el(i ? 'td' : 'th', { metin: x })); }); t.appendChild(tr); });
+        k.appendChild(t); (bo.not || []).forEach(function (x) { k.appendChild(el('p', { sinif: 'kp-mv', metin: x })); });
+      } else if (bo.t === 'sure') bo.m.forEach(function (x) { k.appendChild(el('div', { sinif: 'kp-mc' }, [el('time', { metin: x[0] }), el('span', { metin: x[1] })])); });
+      else { const l = el(bo.t === 'sirali' ? 'ol' : 'ul', {}); bo.m.forEach(function (x) { l.appendChild(el('li', { metin: x })); }); k.appendChild(l); }
+      ic.appendChild(k);
+    });
+  }
   function kampBilgiCiz(ic, s) {
     const bl = s.bilgi || [];
     if (!bl.length) { ic.appendChild(el('p', { sinif: 'not', metin: 'Bilgi bulunamadı. Sayfayı yenileyip yeniden deneyin.' })); return; }
@@ -3589,9 +3637,11 @@
       });
       ic.appendChild(tb);
     }
-    const bar = el('div', { sinif: 'g-sekme', role: 'tablist' });
+    const bar = el('div', { sinif: 'g-sekme kp-sk', role: 'tablist' });
     if (s.ogrenci && kampSekme === 'katilim') kampSekme = 'gunluk';
-    (s.ogrenci ? [] : [['katilim', 'Katılım']]).concat([['gunluk', s.ogrenci ? 'Çetelem' : 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program'], ['bilgi', 'Bilgi']]).forEach(function (x) {
+    const munGor = !!s.munazara && (typeof kampTaraf === 'undefined' || kampTaraf !== 'K');   // yalnız E Lise'yi görenler
+    if (kampSekme === 'munazara' && !munGor) kampSekme = s.ogrenci ? 'gunluk' : 'katilim';
+    (s.ogrenci ? [] : [['katilim', 'Katılım']]).concat([['gunluk', s.ogrenci ? 'Çetelem' : 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program'], ['bilgi', 'Bilgi']]).concat(munGor ? [['munazara', 'Münazara']] : []).forEach(function (x) {
       const b = el('button', { type: 'button', sinif: kampSekme === x[0] ? 'secili' : '', metin: x[1] });
       b.addEventListener('click', function () { kampSekme = x[0]; kampAcik = ''; kampCiz(); }); bar.appendChild(b);
     });
@@ -3600,6 +3650,7 @@
     if (kampSekme === 'sira') { kampSiraCiz(ic, s); return; }
     if (kampSekme === 'program') { kampProgramCiz(ic, s); return; }
     if (kampSekme === 'bilgi') { kampBilgiCiz(ic, s); return; }
+    if (kampSekme === 'munazara') { kampMunazaraCiz(ic, s.munazara); return; }
     const L = s.liste.filter(function (o) { return !o.y; }), buyuk = s.liste.filter(function (o) { return o.y; }), say = function (f) { return L.filter(f).length; }, gelen = L.filter(function (o) { return o.cevap === 'e'; });
     const oz = el('div', { sinif: 'kp-oz' });
     [[gelen.length, 'Katılıyor'], [say(function (o) { return o.cevap === 'h'; }), 'Katılamıyor'], [say(function (o) { return !o.cevap; }), 'Cevap yok']].forEach(function (x) {
