@@ -2850,6 +2850,7 @@
     ev.preventDefault();
     const kod = $('kodGir').value.trim().toUpperCase().replace(/\s/g, '');
     if (!kod) return;
+    if (/^KK/.test(kod) && !/^KK[0-9A-F]{8}$/.test(kod)) { $('kurulumHata').textContent = 'Kod eksik ya da hatalı görünüyor. Mesajdaki kodu kopyalayıp yapıştırın.'; return; }   // 23 Ara: bariz yazım hatası sunucuya gitmesin (kilit sayacı)
     $('kurulumHata').textContent = 'Kontrol ediliyor…';
     try {
       const s = await veriCek('', kod);
@@ -3724,6 +3725,20 @@
     if (kampSekme === 'munazara') { kampMunazaraCiz(ic, s.munazara); return; }
     if (kampSekme === 'vk') { kampVkCiz(ic); return; }
     const L = s.liste.filter(function (o) { return !o.y; }), buyuk = s.liste.filter(function (o) { return o.y; }), say = function (f) { return L.filter(f).length; }, gelen = L.filter(function (o) { return o.cevap === 'e'; });
+    {   // 23 Ara: mentöre kurulum kılavuzu (öğrencinin telefonuna uygulamayı kurdurma)
+      const kk = el('details', { sinif: 'kp-bl kp-ac' }); kk.appendChild(el('summary', { metin: 'Öğrenciye uygulamayı nasıl kurdururum?' }));
+      const ol = el('ol', {});
+      ['Öğrenci aşağıda “Katılıyor” işaretli olmalı; değilse uygulamaya giremez.',
+        'Öğrencinin satırındaki “Bağlantıyı paylaş” düğmesine dokunun, bağlantıyı öğrencinin kendi telefonuna gönderin. Her öğrencinin bağlantısı ayrıdır.',
+        'Öğrenci bağlantıya dokunur; uygulama tarayıcıda açılır.',
+        'iPhone (Safari): alttaki Paylaş simgesi (kare ve yukarı ok) › Ana Ekrana Ekle › Ekle.',
+        'Android (Chrome): sağ üstteki üç nokta › Ana ekrana ekle ya da Uygulamayı yükle › Yükle.',
+        'Öğrenci tarayıcıyı kapatır, ana ekrandaki Rehberlik simgesinden açar. iPhone ilk açılışta kod sorar: mesajın sonundaki KK ile başlayan kodu kopyalayıp yapıştırsın, elle yazmasın.',
+        'Bilgi sekmesinde kamp kurallarını okuyup tek tek işaretler. Bitince satırında “Kurallar okundu ✓” görürsünüz.',
+        'Çetelem sekmesini gösterin: her gün kendisi işaretleyecek. Telefonu olmayanın çetelesini siz Günlük sekmesinden girersiniz.'
+      ].forEach(function (x) { ol.appendChild(el('li', { metin: x })); });
+      kk.appendChild(ol); ic.appendChild(kk);
+    }
     const oz = el('div', { sinif: 'kp-oz' });
     [[gelen.length, 'Katılıyor'], [say(function (o) { return o.cevap === 'h'; }), 'Katılamıyor'], [say(function (o) { return !o.cevap; }), 'Cevap yok']].forEach(function (x) {
       const d = el('div', {}); d.appendChild(el('b', { metin: String(x[0]) })); d.appendChild(document.createTextNode(x[1])); oz.appendChild(d);
