@@ -4655,6 +4655,7 @@
     const aktif = s.ogrenciler.filter(function (o) { return o.durum !== 'Ayrıldı'; }).length;
     ic.appendChild(el('div', { sinif: 'hs-baslik', metin: aktif + ' aktif öğrenci · kapasite ' + s.kapasite }));
     if (!saltOkunur()) ic.appendChild(aileLinkKutusu(s));
+    if (kisiRolu() === 'org' && /^E9[AB]$/.test(s.grup)) ic.appendChild(onarKutusu());   // 24 Ara: elle bölünmüş 9'ların onarımı
     const oa = s.okuma && s.okuma.ay;
     if (oa && (oa.sayfa || oa.dk || oa.biten))
       ic.appendChild(el('div', { sinif: 'okuma-ozet', metin: '📖 Bu ay: ' + oa.sayfa.toLocaleString('tr') + ' sayfa · ' + sureMetni(oa.dk) + (oa.biten ? ' · ' + oa.biten + ' kitap bitti' : '') }));
@@ -4721,6 +4722,46 @@
     };
     ic.appendChild(el('div', { sinif: 'ekle' }, [giris, ekle]));
     ic.appendChild(el('p', { sinif: 'not', metin: 'Ayrılan öğrenci için ismi sola kaydırın. Değişiklik haftalık rapordaki yoklamaya hemen yansır.' }));
+  }
+
+  /** Grubum (yalnız org, E9A / E9B): elle bölünmüş grupların onarımı. Önce önizleme, sonra uygula. */
+  function onarKutusu() {
+    const kutu = el('details', { sinif: 'kp-bl kp-ac' }), govde = el('div', {});
+    kutu.appendChild(el('summary', { metin: '9. sınıf bölünmesini onar' }));
+    kutu.appendChild(el('p', { sinif: 'not', metin: 'Bir grupta “Ayrıldı” işaretlenip öteki gruba yeniden girilen öğrencilerin geçmişini (okuma, veli bilgileri, notlar, doğum günü, ders talepleri, kamp kayıtları) yeni satırlarına geçirir. Hiçbir şey silinmez; yeni satırda dolu olan alan değişmez.' }));
+    const ob = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: 'Önizle' });
+    const AD = { okuma: 'okuma kaydı', veli: 'veli bilgisi', ders: 'ders talebi', takip: 'takip notu', kampKatilim: 'kamp katılımı', kampCetele: 'kamp çetelesi', kampOnay: 'kamp onayı', not: 'not alanı', dogum: 'doğum günü' };
+    const ciz = function (o) {
+      govde.textContent = '';
+      govde.appendChild(el('p', { metin: o.uygulandi ? 'Uygulandı.' : 'Önizleme: henüz hiçbir şey değişmedi.' })).style.fontWeight = '700';
+      govde.appendChild(el('p', { sinif: 'not', metin: o.eslesen.length ? (o.uygulandi ? 'Birleştirilenler:' : 'Birleştirilecekler:') : 'Eşleşen öğrenci yok.' }));
+      o.eslesen.forEach(function (m) {
+        const parca = Object.keys(AD).filter(function (a) { return m.say[a] > 0; }).map(function (a) { return m.say[a] + ' ' + AD[a]; });
+        const hatali = Object.keys(AD).filter(function (a) { return m.say[a] < 0; }).map(function (a) { return AD[a]; });
+        govde.appendChild(el('div', { sinif: 'kp-ml' }, [el('span', { metin: m.kay + ' → ' + m.hed + ' · ' + (m.eski === m.yeni ? m.yeni : m.eski + ' ↔ ' + m.yeni + ' (ad farklı yazılmış)') + ' · ' + (parca.length ? parca.join(', ') : 'taşınacak kayıt yok') + (hatali.length ? ' · OKUNAMADI: ' + hatali.join(', ') : '') })]));
+      });
+      if (o.eslesmeyen.length) {
+        govde.appendChild(el('p', { sinif: 'not', metin: 'Dokunulmayanlar (“Ayrıldı” ama eşi bulunamadı):' }));
+        o.eslesmeyen.forEach(function (m) { govde.appendChild(el('div', { sinif: 'kp-ml' }, [el('span', { metin: m.grup + ' · ' + m.ad + ' · ' + m.neden })])); });
+      }
+      if (!o.uygulandi && o.eslesen.length) {
+        const ub = el('button', { type: 'button', metin: 'Uygula' });
+        ub.style.cssText = 'margin-top:12px;padding:11px 22px;border:0;border-radius:12px;background:var(--ana);color:#fff;font:inherit;font-weight:700';
+        ub.onclick = function () { if (confirm(o.eslesen.length + ' öğrencinin geçmişi yeni satırlarına geçirilsin mi?')) calis(true, ub); };
+        govde.appendChild(ub);
+      }
+    };
+    const calis = async function (uygula, dugme) {
+      dugme.disabled = true; const eskiMetin = dugme.textContent; dugme.textContent = 'Çalışıyor…';
+      let c; try { c = DEMO ? { ok: true, onar: { uygulandi: uygula ? 1 : 0, eslesen: [{ eski: 'Örnek Öğrenci', yeni: 'Örnek Öğrenci', kay: 'E9B', hed: 'E9A', say: { okuma: 4, veli: 1, not: 2, dogum: 1 } }, { eski: 'Örnek Öğrenci İki', yeni: 'Örnek', kay: 'E9A', hed: 'E9B', yaklasik: 1, say: { kampKatilim: 1 } }], eslesmeyen: [{ ad: 'Örnek Ayrılan', grup: 'E9B', neden: 'öteki grupta aktif değil' }] } } : await islem('&islem=ogrenciOnar' + (uygula ? '&uygula=1' : '')); } catch (e) { c = null; }
+      dugme.disabled = false; dugme.textContent = eskiMetin;
+      if (!c || !c.ok || !c.onar) { alert((c && HATA_METNI[c.hata]) || 'Çalıştırılamadı. Bağlantıyı kontrol edip yeniden deneyin.'); return; }
+      ciz(c.onar);
+      if (uygula && !DEMO) alert('Tamamlandı. Listeyi görmek için Grubum’u yeniden açın.');
+    };
+    ob.onclick = function () { calis(false, ob); };
+    kutu.appendChild(el('div', {}, [ob])); kutu.appendChild(govde);
+    return kutu;
   }
 
   /** Grubum: aile kayıt linki — ortaokul veli grubuna, lise öğrenci grubuna atılır; kim doldurdu = öğrenci kartındaki "Veli ✓" */
