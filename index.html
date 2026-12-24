@@ -3532,11 +3532,12 @@
     okk.appendChild(kampOkuDugmeler([{ tur: 'tesbihat', et: 'Tesbihat', vakit: '' }, { tur: 'herkul', k: 'cevsen' }, { tur: 'herkul', k: 'kuran' }, { tur: 'herkul', k: 'dua' }, { tur: 'zikir', et: 'Zikir listesi', ekip: b.ad }]));
     okk.appendChild(el('p', { metin: 'Tesbihat ve zikir listesi internetsiz açılır; Cevşen, Kur’an ve dualar Herkul’dan gelir, internet gerekir.' }));
     ic.appendChild(okk);
+    const kiz = /^K/.test(b.ad);
     b.bolumler.forEach(function (bo) {
       const k = el('div', { sinif: 'kp-bl' }), l = el(bo.t === 'sirali' ? 'ol' : 'ul', {});
       if (s.ogrenci && bo.tur && bo.k) {   // öğrenci: madde madde işaretler (kurallar = okudum teyidi, getirilecekler = çanta listesi)
         const h = el('h4', { metin: bo.b + ' ' }), say = el('em', {}), kap = el('div', { sinif: 'kp-ck' }), isr = s.ogr[bo.tur] || (s.ogr[bo.tur] = {});
-        const tebrik = bo.tur === 'kural' ? el('div', { sinif: 'kp-tebrik' }, [el('b', { metin: 'Tebrikler!' }), el('span', { metin: KAMP_TEBRIK })]) : null;
+        const tebrik = bo.tur === 'kural' ? el('div', { sinif: 'kp-tebrik' }, [el('b', { metin: 'Tebrikler!' }), el('span', { metin: kiz ? KAMP_TEBRIK_K : KAMP_TEBRIK })]) : null;
         const yaz = function () { const n = bo.k.filter(function (q) { return isr[q]; }).length; say.textContent = n === bo.k.length ? (bo.tur === 'kural' ? 'Hepsini okudunuz ✓' : 'Çanta hazır ✓') : n + '/' + bo.k.length; say.className = n === bo.k.length ? 'tam' : ''; if (tebrik) tebrik.hidden = n !== bo.k.length; return n === bo.k.length; };
         h.appendChild(say); k.appendChild(h);
         if (bo.tur === 'kural') k.appendChild(el('p', { sinif: 'kp-mv', metin: 'Her kuralı okuyup işaretleyin; hepsi işaretlenince mentörünüz onayladığınızı görür.' })).style.margin = '0 0 10px';
@@ -3544,7 +3545,7 @@
         bo.m.forEach(function (m, i) {
           const soz = bo.tur === 'kural' && i === bo.m.length - 1 && /^Okudum/.test(m);   // sondaki "Okudum, anladım" sözü: numarasız, vurgulu
           const q = bo.k[i], b = el('button', { type: 'button', sinif: (isr[q] ? 'secili' : '') + (soz ? ' kp-soz' : '') }, [el('i', { metin: '✓' }), el('span', { metin: (bo.t === 'sirali' && !soz ? (i + 1) + '. ' : '') + m })]);
-          b.addEventListener('click', function () { const d = !isr[q]; b.classList.toggle('secili', d); if (d) { isr[q] = 1; kampCanlan(b); } else delete isr[q]; if (yaz() && d && tebrik) kampKutla(); kampIsaret(bo.tur, q, d, function () { b.classList.toggle('secili', !!isr[q]); yaz(); }); });
+          b.addEventListener('click', function () { const d = !isr[q]; b.classList.toggle('secili', d); if (d) { isr[q] = 1; kampCanlan(b); } else delete isr[q]; if (yaz() && d && tebrik) kampKutla(kiz); kampIsaret(bo.tur, q, d, function () { b.classList.toggle('secili', !!isr[q]); yaz(); }); });
           kap.appendChild(b);
         });
         yaz(); k.appendChild(kap); ic.appendChild(k); return;
@@ -3617,13 +3618,14 @@
   let kampPop = '';   // az önce işaretlenen düğmenin anahtarı: yeniden çizimde yalnız o düğme canlanır
   const KAMP_TEBRIK = 'Şimdi mentöründen not defterini, kalemini ve zikirmatiğini alabilirsin.';
   /** 23 Ara: öğrenci bütün kuralları (ve sondaki "Okudum, anladım" sözünü) işaretleyince coşkulu kutlama. */
-  function kampKutla() {
+  const KAMP_TEBRIK_K = 'Kampın hayırlı ve bereketli geçsin.';   // K tarafında defter, kalem, zikirmatik dağıtılmıyor (Tuğrul, 23 Ara)
+  function kampKutla(kiz) {
     const eski = document.querySelector('.kp-kutla'); if (eski) eski.remove();
     const kap = el('div', { sinif: 'kp-kutla', role: 'dialog', 'aria-label': 'Tebrikler' }), kart = el('div', { sinif: 'kart' });
     const yl = el('div', { sinif: 'yildiz' }); yl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
     const tamam = el('button', { type: 'button', metin: 'Harika!' });
-    kart.appendChild(yl); kart.appendChild(el('h3', { metin: 'Tebrikler!' })); kart.appendChild(el('p', { metin: 'Bütün kamp kurallarını okudun ve söz verdin.' }));
-    kart.appendChild(el('p', { sinif: 'esya', metin: KAMP_TEBRIK })); kart.appendChild(tamam);
+    kart.appendChild(yl); kart.appendChild(el('h3', { metin: 'Tebrikler!' })); kart.appendChild(el('p', { metin: kiz ? 'Bütün kamp kurallarını okudun.' : 'Bütün kamp kurallarını okudun ve söz verdin.' }));
+    kart.appendChild(el('p', { sinif: 'esya', metin: kiz ? KAMP_TEBRIK_K : KAMP_TEBRIK })); kart.appendChild(tamam);
     const renk = ['#ffd257', '#ff8a65', '#4fc3f7', '#81c784', '#f06292', '#ffffff', '#ba68c8'];
     for (let i = 0; i < 70; i++) {
       const c = document.createElement('i');
