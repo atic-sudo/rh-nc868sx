@@ -3223,7 +3223,7 @@
       const anahtar = o.g + '|' + o.ad, kayit = (o.gun || {})[kampGun], acik = kampAcik === anahtar;
       const kutu = el('div', { sinif: 'kp-o' + (acik ? ' acik' : '') }), ust = el('div', { sinif: 'kp-ust' }), sol = el('div', {}), dg = el('div', { sinif: 'kp-dg' });
       sol.appendChild(el('b', { metin: o.salt ? o.ad : o.kendi ? 'Kendi çetelem' : o.ad }));
-      sol.appendChild(el('small', { metin: (o.salt ? (o.rol === 'mentor' ? 'Mentör' : o.rol === 'akademik' ? 'Akademik mesul' : 'Rehber') + ' · kendi girer' : o.kendi ? 'Mentörler ve rehberler sıralaması' : o.g) + ' · ' + (kayit ? kayit.p + ' puan' : 'girilmedi') }));
+      sol.appendChild(el('small', { metin: (o.salt ? (o.rol === 'mentor' ? 'Mentör' : o.rol === 'akademik' ? 'Akademik mesul' : 'Rehber') + ' · kendi girer' : o.kendi ? (kampVeri && kampVeri.ben && kampVeri.ben.og ? 'Öğrenci sıralamasında yarışırsın' : 'Mentör çetelesi') : o.g) + ' · ' + (kayit ? kayit.p + ' puan' : 'girilmedi') }));
       if (o.kendi) kutu.style.cssText = 'background:var(--kamp-zemin);border-color:var(--kamp-cizgi)';
       if (!acik && !(o.salt && !kayit)) {
         const b = el('button', { type: 'button', sinif: kayit ? '' : 'gir', metin: o.salt ? 'Gör' : kayit ? 'Düzelt' : 'Gir' });
