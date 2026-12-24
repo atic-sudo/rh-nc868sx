@@ -3872,6 +3872,7 @@
 
   // ---------- Yatılı ----------
   const HATA_METNI = {
+    istek: 'İstek anlaşılamadı; grup adını kontrol edin.', tasiYok: 'Öğrenci bu grupta aktif görünmüyor (listeyi yenileyip yeniden deneyin).', tasiYer: 'Yeni grupta boş yer yok (grup en çok 10 öğrenci alır).', tasiDosya: 'Grup dosyası bulunamadı.', tasiVar: 'Yeni grupta aynı adla bir öğrenci zaten var.',
     misafirVar: 'Yazdığınız adlar bu grupta zaten var; yeni kimse eklenmedi.',
     daireDolu: 'Bu daire o saatte az önce başka bir gruba ayrıldı.', daireKapali: 'Bu daire şu an kullanılmıyor.', daireGunde: 'Grubunuz o gün için zaten bir daire ayırdı.', daireSlot: 'Bu saat artık ayrılamıyor.', daireYatili: 'O cuma akşamı dairede yatılı var; ayrılamaz.',
     dolu: 'Bu slot az önce başka bir grup tarafından alındı.', kapali: 'Bu hafta sonu kapalı.',
@@ -4685,6 +4686,17 @@
         const nd = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: notlar.length ? 'Notları düzenle' : '+ Not ekle' });
         nd.onclick = function () { ogrNotFormu(o, on, nd, s); };
         on.appendChild(el('div', {}, [nd]));
+      }
+      if (!ayrildi && kisiRolu() === 'org') {   // 23 Ara: sınıfı değişen öğrenciyi kalıcı olarak başka gruba taşı (yalnız org sorumlusu)
+        const td = el('button', { sinif: 'baglanti-kucuk', type: 'button', metin: 'Başka gruba taşı' });
+        td.onclick = function () {
+          const hg = (prompt(o.ad + ' hangi gruba taşınsın? (ör. E10)', '') || '').toUpperCase().replace(/\s/g, '');
+          if (!hg) return;
+          if (hg === s.grup) { alert('Öğrenci zaten bu grupta.'); return; }
+          if (!/^[EK]\d{1,2}[AB]?$/.test(hg) || hg.charAt(0) !== s.grup.charAt(0)) { alert('Grup adı anlaşılamadı. Öğrenci yalnız kendi tarafındaki bir gruba taşınabilir (ör. ' + s.grup.charAt(0) + '10).'); return; }
+          grubumYukle('&islem=ogrenciTasi&satir=' + o.satir + '&hg=' + hg, o.ad + ': ' + s.grup + ' → ' + hg + '\n\nKalıcı olarak taşınsın mı? Okuma geçmişi, veli bilgileri ve ders desteği talepleri yeni gruba geçer; geçmiş yoklamalar bu grubun dosyasında kalır.');
+        };
+        on.appendChild(el('div', {}, [td]));
       }
       const kap = el('div', { sinif: 'kaydir' }, [el('div', { sinif: 'arka' }, [islemDugme]), on]);
       kaydirmaKur(on);
