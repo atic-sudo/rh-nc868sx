@@ -362,6 +362,7 @@
     details.kp-ac[open] > summary::after { transform: rotate(-135deg) translateX(-2px); }
     details.kp-ac > summary em { font-style: normal; font-weight: 600; font-size: 12.5px; color: var(--soluk); }
     details.kp-ac[open] > summary { margin-bottom: 10px; }
+    .kp-mb { display: flex; gap: 6px; flex: 0 0 auto; } .kp-ml span { min-width: 0; }
     .kp-mf { display: flex; gap: 8px; margin: 10px 0 4px; } .kp-mf input, .kp-mf select { min-width: 0; padding: 11px 12px; border: 1.5px solid var(--ana-cizgi); border-radius: 12px; background: #fff; font: inherit; color: inherit; } .kp-mf { align-items: center; } .kp-mf span { font-weight: 600; } .kp-mf select { flex: 1 1 0; width: auto; } .kp-mf button { align-self: stretch; padding: 0 22px; }
     .kp-bl textarea { display: block; width: 100%; margin-top: 10px; padding: 11px 12px; border: 1.5px solid var(--ana-cizgi); border-radius: 12px; background: #fff; font: inherit; color: inherit; text-transform: none; letter-spacing: normal; resize: vertical; }
     .kp-mf button, .kp-ml button { padding: 0 16px; border-radius: 12px; border: 0; background: var(--ana); color: #fff; font: inherit; font-weight: 700; }
@@ -2812,6 +2813,7 @@
     const grup = depo.al('grup') || '', kod = depo.al('kod');
     if (!kod) { goster('kurulum'); return; }
     if (kisiRolu() === 'koc') { kocModu(); return; }   // ders koçu: yalnız Derslerim
+    if (kisiRolu() === 'kampMentor') { kampMisModu(); return; }   // 23 Ara: misafir (Edmonton) mentörü: yalnız Kış Kampı
     if (kisiRolu() === 'ogrenci') { kampOgrModu(); return; }   // 16 Ara: kampa katılan öğrenci: yalnız Kış Kampı
     goster('pano');
     const no = ++yenileNo;   // 16 Kas: gruplar arası hızlı geçişte eski grubun geç gelen cevabı ekrana yazılmasın
@@ -2833,7 +2835,7 @@
       }
       yenileTekrar = 0;
       kaydet(s);
-      if (!s.v) { if (kisiRolu() === 'ogrenci') kampOgrModu(); else kocModu(); return; }
+      if (!s.v) { if (kisiRolu() === 'ogrenci') kampOgrModu(); else if (kisiRolu() === 'kampMentor') kampMisModu(); else kocModu(); return; }
       ciz(s.v);
       onceYukle();
     } catch (e) {
@@ -2862,7 +2864,7 @@
       depo.yaz('kod', kod);
       kaydet(s);
       $('kurulumHata').textContent = '';
-      if (!s.v) { if (kisiRolu() === 'ogrenci') kampOgrModu(); else kocModu(); return; }
+      if (!s.v) { if (kisiRolu() === 'ogrenci') kampOgrModu(); else if (kisiRolu() === 'kampMentor') kampMisModu(); else kocModu(); return; }
       goster('pano'); ciz(s.v);
     } catch (e) {
       $('kurulumHata').textContent = 'Bağlantı kurulamadı. Tekrar deneyin.';
@@ -3591,6 +3593,12 @@
     });
   }
   /** Öğrenci girişi (16 Ara): yalnız Kış Kampı ekranı; geri düğmesi yok, altta Çıkış var. Sekmeler: Günlük · Sıralama · Program · Bilgi */
+  function kampMisModu() {
+    kampOku = null; goster('kamp'); $('kampGeri').hidden = true; $('kampCikis').hidden = false;
+    const eski = !DEMO && onbellekAl('kamp');
+    if (eski && eski.ok && !eski.ogrenci) { kampVeri = eski; kampCiz(); } else $('kampIcerik').innerHTML = '<div class="yukleniyor"></div>';
+    kampYukle();
+  }
   function kampOgrModu() {
     kampOku = null; goster('kamp'); $('kampGeri').hidden = true; $('kampCikis').hidden = false;
     if (kampSekme === 'katilim') kampSekme = 'gunluk';
@@ -3669,7 +3677,7 @@
     let s;
     try { s = DEMO ? DEMO_KAMP : await islem('&islem=kamp'); } catch (e) { s = null; }
     if (s && s.ok && !DEMO) { if (kampUygula(s, sira) && !$('kamp').hidden) kampCiz(); return; }
-    if (s && !s.ok && kisiRolu() === 'ogrenci' && ['kod', 'kilit', 'kurulum'].indexOf(s.hata) >= 0) { depo.sil('kod'); depo.sil('kisi'); $('kurulumHata').textContent = HATALAR[s.hata] || ''; goster('kurulum'); return; }
+    if (s && !s.ok && ['ogrenci', 'kampMentor'].indexOf(kisiRolu()) >= 0 && ['kod', 'kilit', 'kurulum'].indexOf(s.hata) >= 0) { depo.sil('kod'); depo.sil('kisi'); $('kurulumHata').textContent = HATALAR[s.hata] || ''; goster('kurulum'); return; }
     if (s && !s.ok && s.hata === 'kampKatilim') kampVeri = null;
     if (!s || !s.ok) { if (!kampVeri) { $('kampIcerik').textContent = ''; $('kampIcerik').appendChild(el('p', { sinif: 'not', metin: (s && HATA_METNI[s.hata]) || 'Liste yüklenemedi. Bağlantıyı kontrol edip yeniden deneyin.' })); } return; }
     kampVeri = s; if (!DEMO) onbellekYaz('kamp', s);
@@ -3763,7 +3771,7 @@
       mk.addEventListener('toggle', function () { kampMisAcik = mk.open; });
       const mis = s.liste.filter(function (o) { return o.m && (!kampTaraf || o.g.charAt(0) === kampTaraf); });
       mk.appendChild(el('summary', { metin: 'Misafir öğrenci ekle (Edmonton)' + (mis.length ? ' · ' + mis.length : '') }));
-      mk.appendChild(el('p', { sinif: 'not', metin: 'Yalnız kamp için eklenir. Seçtiğiniz grubun mentörünün listesinde görünür; çetelesi, sıralaması ve ödülü diğer öğrencilerle aynıdır. Grubun asıl listesine ve okuma programına girmez.' }));
+      mk.appendChild(el('p', { sinif: 'not', metin: 'Yalnız kamp için eklenir. Öğrenciyi sınıfına uygun gruba ekleyin; onu o sınıfların Edmonton mentörü görür. Çetelesi, sıralaması ve ödülü diğer öğrencilerle aynıdır. Grubun asıl listesine ve okuma programına girmez.' }));
       const mi = el('textarea', { rows: '4', placeholder: 'Her satıra bir ad soyad yazın ya da listeyi yapıştırın', autocomplete: 'off', autocapitalize: 'words', spellcheck: 'false' }), sec = el('select', {}), mb = el('button', { type: 'button', metin: 'Ekle' });
       s.gruplar.filter(function (g) { return !kampTaraf || g.charAt(0) === kampTaraf; }).forEach(function (g) { sec.appendChild(el('option', { value: g, metin: g })); });
       try { const sg = depo.al('kampMisGrup'); if (sg) sec.value = sg; } catch (e) {}
@@ -3781,6 +3789,28 @@
         cb.addEventListener('click', function () { if (confirm(o.ad + ' (' + o.g + ') kamp listesinden çıkarılsın mı? Girilmiş çetelesi de silinir.')) { cb.disabled = true; kampMisafir(o.g, o.ad, true); } });
         mk.appendChild(el('div', { sinif: 'kp-ml' }, [el('span', { metin: o.ad + ' · ' + o.g }), cb]));
       });
+      if ((s.misMentor || []).length && kampTaraf !== 'K') {
+        mk.appendChild(el('p', { sinif: 'not', metin: 'Edmonton mentörleri: önce adını yazın, sonra bağlantıyı gönderin. Mentör kendi çetelesini de tutar ve sıralamaya girer. Açan mentör yalnız Kış Kampı’nı ve kendi sınıflarındaki misafir öğrencileri görür; bağlantıyı öğrencilere o paylaşır, davranış puanını o verir.' }));
+        s.misMentor.forEach(function (m) {
+          const pb = el('button', { type: 'button', metin: 'Paylaş' }), ab = el('button', { type: 'button', metin: m.ad ? 'Ad' : 'Adını yaz' });
+          const adSor = async function () {
+            const ad = (prompt(m.etiket + ': ad soyad', m.ad || '') || '').replace(/\s+/g, ' ').trim();
+            if (!ad || ad === m.ad) return false;
+            if (DEMO) { m.ad = ad; kampCiz(); return true; }
+            let c; try { c = await islem('&islem=kampMisafir&mid=' + m.id + '&ogr=' + encodeURIComponent(ad)); } catch (e) { c = null; }
+            if (c && c.ok) { kampUygula(c, ++kampSiraNo); if (!$('kamp').hidden) kampCiz(); return true; }
+            alert(c && c.hata === 'misafirVar' ? 'Bu adla bir mentör ya da rehber zaten var; adı ayırt edecek şekilde yazın.' : (c && HATA_METNI[c.hata]) || 'Kaydedilemedi. Bağlantıyı kontrol edip yeniden deneyin.'); return false;
+          };
+          ab.addEventListener('click', adSor);
+          pb.addEventListener('click', async function () {
+            if (!m.ad) { alert('Önce mentörün adını yazın.'); return; }
+            const url = location.origin + location.pathname + '?k=' + m.kod, metin = 'Kış Kampı uygulaması, ' + m.ad + ': kendi çeteleniz ve öğrencilerinizin çetelesi ve puanları burada. Bağlantı size özel. Kod: ' + m.kod;
+            try { if (navigator.share) { await navigator.share({ title: 'Kış Kampı', text: metin, url: url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(metin + '\n' + url); pb.textContent = 'Kopyalandı ✓'; setTimeout(function () { pb.textContent = 'Paylaş'; }, 1800); } catch (e) { prompt('Bağlantıyı kopyalayın:', url); }
+          });
+          mk.appendChild(el('div', { sinif: 'kp-ml' }, [el('span', { metin: m.etiket + (m.ad ? ' · ' + m.ad : '') }), el('div', { sinif: 'kp-mb' }, [ab, pb])]));
+        });
+      }
       ic.appendChild(mk);
     }
     const oz = el('div', { sinif: 'kp-oz' });
@@ -7055,7 +7085,7 @@
 
   // E-postadaki koç linki (?k=DK3-…): kodu kaydet, adres çubuğundan sil
   (function () {
-    const m = location.search.match(/[?&]k=(DK\d+-[0-9A-Fa-f]{10}|KK[0-9A-Fa-f]{8})\b/);   // KK…: kış kampı öğrenci bağlantısı
+    const m = location.search.match(/[?&]k=(DK\d+-[0-9A-Fa-f]{10}|K[KM][0-9A-Fa-f]{8})\b/);   // KK…: kış kampı öğrenci bağlantısı
     if (!m) return;
     depo.yaz('kod', m[1].toUpperCase()); depo.sil('kisi'); depo.sil('grup');
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
