@@ -3167,7 +3167,7 @@
   function kampPuan(v, o) {
     const KT = kampKitap(o);
     const top = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
-    return top(v.n) * 2 + v.th * 3 + v.ev + top(v.t) + Math.min(10, Math.floor(v.cv / 10)) + Math.min(7, Math.floor(top(v.z) / 2)) + Math.min(10, Math.floor(v.ku / 2)) + v.so * 3 + Math.min(KT.tavan, Math.floor(v.ki / KT.bol)) + kampKademe(v.ki, KT.kd) + v.dv;
+    return top(v.n) * 2 + v.th * 3 + v.ev + top(v.t) + Math.min(10, Math.floor(v.cv / 10)) + Math.min(7, Math.floor(top(v.z) / 2)) + Math.min(40, v.ku * 2) + v.so * 3 + Math.min(KT.tavan, Math.floor(v.ki / KT.bol)) + kampKademe(v.ki, KT.kd) + v.dv;
   }
   // 16 Ara: ekibe özel çetele (K Lise / K Ortaokul). Form tanımı sunucudan gelir (kampVeri.kurgu); kişinin kurgusu yoksa E'nin sabit formu kullanılır.
   function kampKurgu(o) { return (o && o.kur && kampVeri && kampVeri.kurgu && kampVeri.kurgu[o.kur]) || null; }
@@ -3186,7 +3186,7 @@
         return t + (m.bol ? Math.min(m.tavan, Math.floor(say / m.bol)) : say);
       }
       if (m.tip === 'tik') return t + (x ? m.p : 0);
-      if (m.tip === 'sayi') return t + Math.min(m.tavan, Math.floor(x / m.bol)) + kampKademe(x, m.kd);
+      if (m.tip === 'sayi') return t + Math.min(m.tavan, Math.floor(x / m.bol) * (m.carp || 1)) + kampKademe(x, m.kd);
       return t + x * m.p;
     }, 0);
   }
@@ -3297,7 +3297,7 @@
           bas(m.ad, m.bol ? 'her ' + m.bol + ' madde 1 · en çok ' + m.tavan : m.pl ? m.et.map(function (e, j) { return e.toLocaleLowerCase('tr') + ' ' + m.pl[j]; }).join(' · ') : 'her biri ' + m.p);
           tikler(m.et, function (j) { return v[m.k][j]; }, function (j, x) { v[m.k][j] = x; }, !!m.dik);
         } else if (m.tip === 'sayi') {
-          bas(m.ad, (m.bol > 1 ? m.bol + ' ' : 'her ') + m.birim + ' 1 · en çok ' + m.tavan + kampKademeMetin(m.kd)); sayi(m.k, m.birim, m.ust);
+          bas(m.ad, (m.bol > 1 ? m.bol + ' ' : 'her ') + m.birim + ' ' + (m.carp || 1) + ' · en çok ' + m.tavan + kampKademeMetin(m.kd)); sayi(m.k, m.birim, m.ust);
         } else { bas(m.ad, (m.m ? 'mentör verir, ' : '') + (m.p > 1 ? 'her biri ' + m.p : '0–' + m.ust)); adetler(m); }
       }
       if (o.ogr) f.appendChild(el('p', { sinif: 'kp-mv', metin: 'Mentörünüzün verdiği puanlar: ' + kur.filter(function (m) { return m.m; }).map(function (m) { return m.ad.split(' (')[0] + ' ' + (v[m.k] || 0) * m.p; }).join(' · ') }));
@@ -3313,7 +3313,7 @@
     bas('Cevşen', 'her 10 bab 1 · tamamı 10'); sayi('cv', 'bab', 100);
     bas('Zikir', 'her 2 madde 1 · en çok 7');
     tikler(KAMP_ZIKIR, function (i) { return v.z[i]; }, function (i, x) { v.z[i] = x; }, true);
-    bas('Kur’an ve meal', '2 sayfa 1 · 1 cüz 10'); sayi('ku', 'sayfa', 600);
+    bas('Kur’an ve meal', 'her sayfa 2 · 1 cüz 40'); sayi('ku', 'sayfa', 600);
     bas('Sohbetlere katılım', 'her sohbet 3'); sayi('so', 'sohbet', 6);
     const KT = kampKitap(o); bas('Kitap okuma', KT.bol + ' sayfa 1 · en çok ' + KT.tavan + kampKademeMetin(KT.kd)); sayi('ki', 'sayfa', 1000);
     const dd = el('div', { sinif: 'kp-alt sayilar' });
