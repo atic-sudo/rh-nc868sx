@@ -3379,7 +3379,11 @@
   // ---------- Okunacaklar (16 Ara) ----------
   // Tesbihat uygulamadaki metinden (tesbihat.json, internetsiz); zikir çeteledeki listeden; Cevşen, Kur'an ve dualar Herkul'da uygulama içinde açılır (içerik kopyalanmaz, internet gerekir).
   const KAMP_HERKUL = { cevsen: ['Cevşen', 'Cevşen-i Kebir', 'https://www.herkul.org/cevsen'], kuran: ['Kur’an ve meal', 'Kur’an-ı Kerim', 'https://www.herkul.org/kuran-i-kerim'],
-    dua: ['Dualar', 'Dua Mecmuası', 'https://www.herkul.org/dua-mecmuasi'] };
+    dua: ['Dualar', 'Dua Mecmuası', 'https://www.herkul.org/dua-mecmuasi'],
+    // 29 Ara: mentör kampının kitapları (Gençlik Risalesi Herkul'da yok)
+    irsad: ['İrşad Ekseni', 'İrşad Ekseni', 'https://herkul.org/eserler/irsad-ekseni/irsad-ekseni-188'],
+    ruhumuz: ['Ruhumuzun Heykelini Dikerken', 'Ruhumuzun Heykelini Dikerken', 'https://herkul.org/eserler/ruhumuzun-heykelini-dikerken/ruhumuzun-heykelini-dikerken-153'],
+    imankufur: ['İman ve Küfür Muvazeneleri', 'İman ve Küfür Muvazeneleri', 'https://herkul.org/eserler/risale-i-nur/iman-ve-kufur-muvazeneleri'] };
   function kampZikirListe(ekip) {
     const kur = kampVeri && kampVeri.kurgu && kampVeri.kurgu[ekip], z = kur && kur.filter(function (m) { return m.k === 'z'; })[0];
     return z ? z.et : KAMP_ZIKIR;
@@ -3392,6 +3396,8 @@
     if (/kur.an/.test(a)) o.push({ tur: 'herkul', k: 'kuran' });
     if (/tehecc|hacet|dua\b/.test(a)) o.push({ tur: 'herkul', k: 'dua' });
     if (/zikir/.test(a)) o.push({ tur: 'zikir', et: 'Zikir listesi', ekip: ekip });
+    if (kampVeri && kampVeri.mk && /pırlanta/.test(a)) o.push({ tur: 'herkul', k: 'irsad' }, { tur: 'herkul', k: 'ruhumuz' });
+    if (kampVeri && kampVeri.mk && /rnk|risale/.test(a)) o.push({ tur: 'herkul', k: 'imankufur' });
     return o;
   }
   function kampOkuDugmeler(liste) {
@@ -3543,6 +3549,7 @@
     const okk = el('div', { sinif: 'kp-bl' });
     okk.appendChild(el('h4', { metin: 'Okunacaklar' }));
     okk.appendChild(kampOkuDugmeler([{ tur: 'tesbihat', et: 'Tesbihat', vakit: '' }, { tur: 'herkul', k: 'cevsen' }, { tur: 'herkul', k: 'kuran' }, { tur: 'herkul', k: 'dua' }, { tur: 'zikir', et: 'Zikir listesi', ekip: b.ad }]));
+    if (s.mk) okk.appendChild(kampOkuDugmeler([{ tur: 'herkul', k: 'imankufur' }, { tur: 'herkul', k: 'irsad' }, { tur: 'herkul', k: 'ruhumuz' }]));
     okk.appendChild(el('p', { metin: 'Tesbihat ve zikir listesi internetsiz açılır; Cevşen, Kur’an ve dualar Herkul’dan gelir, internet gerekir.' }));
     ic.appendChild(okk);
     const kiz = /^K/.test(b.ad);
