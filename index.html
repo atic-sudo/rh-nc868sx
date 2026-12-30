@@ -1308,7 +1308,7 @@
   </section>
   <section id="kamp" hidden>
     <div class="gezinti"><button class="geri" id="kampGeri" type="button"></button></div>
-    <h1 class="okuma-baslik">Kış Kampı</h1>
+    <h1 class="okuma-baslik" id="kampBaslik">Kış Kampı</h1>
     <div id="kampIcerik"></div>
     <div class="alt-dugmeler"><button class="alt-dugme cikis" id="kampCikis" type="button" hidden>Çıkış yap</button></div>
   </section>
@@ -1568,7 +1568,7 @@
       takvimOzet();
       ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
         alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : 'Tüm talepler · süreç takibi' }));
-      if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));
+      if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: kampMk() ? 'Mentör Kampı' : 'Kış Kampı', alt: kampMk() ? '30 Aralık – 2 Ocak' : '24–27 Aralık', url: '#', tikla: kampAc }));
     if (kutGorur()) ic.appendChild(satir({ k: 'kutuphane', ikon: 'kitap', baslik: 'Kütüphane', alt: 'Kitap kataloğu · kim hangi kitabı aldı', url: '#', tikla: kutAc }));   // 17 Ara: akademik mesule de açık
       ic.appendChild(satir({ k: 'yatili', ikon: 'misafir', baslik: 'Yatılı · etüt koçu', alt: 'Yatılı programlarına ders koçu ata', url: '#', tikla: misafirlerAc }));
       ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', alt: 'Size verilenler · not ekle · rehberlik toplantısının bütün açık görevleri', url: '#', tikla: gorevlerAc }));
@@ -1655,7 +1655,7 @@
     else if (['rehber', 'org', 'test', 'akademik', 'mentor'].indexOf(kisiRolu()) >= 0)
       ic.appendChild(satir({ k: 'gorev', ikon: 'onay', baslik: 'Görevlerim', url: '#', tikla: gorevlerAc,
         alt: kisiRolu() === 'mentor' ? 'Toplantılarda verilen görevler · kararlar' : ['rehber', 'org'].indexOf(kisiRolu()) >= 0 ? 'Görevlerim · ekip görevleri · görev / karar ekle' : 'Rehberlik toplantısından · bitince ✓' }));
-    if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));
+    if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: kampMk() ? 'Mentör Kampı' : 'Kış Kampı', alt: kampMk() ? '30 Aralık – 2 Ocak' : '24–27 Aralık', url: '#', tikla: kampAc }));
     if (kutGorur()) ic.appendChild(satir({ k: 'kutuphane', ikon: 'kitap', baslik: 'Kütüphane', alt: 'Kitap kataloğu · kim hangi kitabı aldı', url: '#', tikla: kutAc }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
       alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : kisiRolu() === 'akademik' ? 'Tüm talepler · süreç takibi' : 'Zorlanan öğrenciye ders koçu · süreci takip et' }));
@@ -1982,7 +1982,7 @@
     if (['rehber', 'org'].indexOf(kisiRolu()) >= 0) ic.appendChild(satir({ k: 'mentorG', ikon: 'kisiler', baslik: 'Mentörlerim', alt: 'Gelişim odağı · yol haritası · notlar', url: '#', tikla: mentorGelisimAc }));
     ic.appendChild(satir({ k: 'okuma', ikon: 'kitap', baslik: 'Okuma takibi', url: '#', tikla: okumaTakipAc,
       alt: okT.t ? okT.o + '/' + okT.t + ' öğrenci son iki haftada okudu · kimin okumadığını görün' : 'Öğrenci öğrenci kitap ve sayfa' }));
-    if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: 'Kış Kampı', alt: '24–27 Aralık', url: '#', tikla: kampAc }));
+    if (kampGorur()) ic.appendChild(satir({ k: 'kamp', ikon: 'cadir', baslik: kampMk() ? 'Mentör Kampı' : 'Kış Kampı', alt: kampMk() ? '30 Aralık – 2 Ocak' : '24–27 Aralık', url: '#', tikla: kampAc }));
     if (kutGorur()) ic.appendChild(satir({ k: 'kutuphane', ikon: 'kitap', baslik: 'Kütüphane', alt: 'Kitap kataloğu · kim hangi kitabı aldı', url: '#', tikla: kutAc }));
     ic.appendChild(satir({ k: 'ders', ikon: 'kitap', baslik: 'Ders desteği', url: '#', tikla: dersAc,
       alt: dersRehberiMi() ? 'Talepler · koç ataması · onay' : 'Ekibin talepleri · süreç takibi' }));
@@ -3133,6 +3133,12 @@
     try { const k = JSON.parse(depo.al('kisi') || 'null') || {};
       return (['rehber', 'org', 'test', 'mentor'].indexOf(k.rol) >= 0 || (k.rol === 'akademik' && k.mesul)) && (k.gruplar || []).some(function (g) { return /^[EK]/.test(g); }); } catch (e) { return false; }
   }
+  /** 29 Ara: K mentör kampı (30 Ara – 2 Oca). Sunucudaki kampMentorKipi_ ile AYNI kural: org / test ya da bütün grupları K olan yetişkin. */
+  function kampMk() {
+    if (DEMO) return /[?&]mk\b/.test(location.search);
+    try { const k = JSON.parse(depo.al('kisi') || 'null') || {}, g = k.gruplar || [];
+      return ['org', 'test'].indexOf(k.rol) >= 0 || (['rehber', 'mentor'].indexOf(k.rol) >= 0 && g.length > 0 && g.every(function (x) { return /^K/.test(x); })); } catch (e) { return false; }
+  }
   const DEMO_KAMP = { ok: true, munazara: {"ad": "Okuma-münazara", "ozet": "Cuma ve cumartesi 15:15 · dört takım, her takımın başında bir mentör", "maclar": [{"gun": "Cuma · 25 Aralık", "m": [["15:15", "1. yarı final", "A – B"], ["15:37", "2. yarı final", "C – D"]]}, {"gun": "Cumartesi · 26 Aralık", "m": [["15:15", "Üçüncülük maçı", "yarı finali kaybedenler"], ["15:30", "Final", "yarı finali kazananlar"]]}], "onermeNot": "Hangi maçta hangi önermenin tartışılacağını mentörler seçer ve o sabah kitap saatinde duyurur.", "onerme": [{"b": "Okuma ve öğrenme", "m": ["Bir kitabı derinlemesine okumak, on kitabı hızlıca okumaktan iyidir.", "Yapay zekâ çağında kitap okumanın önemi azalmıştır.", "İnsanı okuduğu kitaplar değil, yanındaki insanlar şekillendirir.", "İnsan hayat tecrübesinden, kitaplardan öğrendiğinden fazlasını öğrenir."]}, {"b": "Kanada’da genç olmak", "m": ["İnancını yaşamak, azınlık olduğun yerde daha kolaydır.", "Burada büyüyen bir genç için Türkçeyi korumak, İngilizcede ustalaşmaktan önemlidir.", "Arkadaş çevresi insanı aileden daha çok etkiler."]}, {"b": "Teknoloji", "m": ["Sosyal medya gençleri birbirine yaklaştırmaktan çok uzaklaştırıyor.", "Bilgisayar oyunları vakit kaybıdır.", "Yapay zekâ insanları daha üretken ama daha az yaratıcı yapıyor."]}, {"b": "Karakter", "m": ["Disiplin, yetenekten önemlidir.", "İyi niyet, sonuçtan önemlidir.", "Hatayı yüzüne söyleyen dost, susan dosttan iyidir.", "Başarısızlık, başarıdan daha iyi bir öğretmendir.", "Sevilmektense saygı görmek daha önemlidir."]}, {"b": "Hizmet ve gelecek", "m": ["İnsan önce kendini yetiştirmeli, sonra topluma hizmet etmelidir.", "Topluma en büyük hizmet, işinde çok başarılı olmaktır.", "Lider doğulur, sonradan olunmaz."]}], "bolumler": [{"b": "Mentörler için: nasıl kurulur", "t": "sirali", "y": 1, "m": ["Takımlar (perşembe akşamı ya da cuma sabahı): Katılan öğrencileri dört takıma eşit bölün (16 kişiyse 4’er; 19 kişiyse 5, 5, 5, 4). Grupları ve misafirleri karıştırın, iyi konuşanları takımlara dağıtın. Takımlara A, B, C, D deyin; her mentör bir takımı alır.", "Önermeler: listeden dört önerme seçin (iki yarı final, üçüncülük, final). O günün önermelerini sabah 10:00’daki kitap saatinde duyurun; takımlar 12:30’daki serbest zamanda hazırlansın.", "Taraf kurası (her maçın başında): iki küçük kâğıda “SAVUNUR” ve “KARŞI ÇIKAR” yazıp katlayın; iki takımdan birer kişi kâğıt çeker. Yazı tura da olur.", "Roller: o maçta takımı oynamayan iki mentör jüridir; biri aynı zamanda süreyi tutar ve sözü verir. Takımı oynayan mentörler takımının yanında oturur ama maç sırasında yardım etmez.", "Süre: telefonun kronometresiyle tutun. Süre bitince “süre” deyin; konuşan cümlesini tamamlar, devam ederse 1 puan kesilir.", "Puan kâğıdı: her jüri boş bir kâğıda iki sütun (iki takım) ve dört satır (kitaba dayanma, gerekçe, dinleme ve cevap, üslup ve adab) çizer; her kutuya 1–5 yazar. Kesintileri ve herkes konuştuysa +2’yi altına not eder.", "Seyirci oyu: maç bitince oynamayan iki takıma “Hangi takım daha ikna ediciydi?” diye sorun, elleri sayın. Çok el alan takıma +3 yazın.", "Sonuç: iki jürinin puanlarını toplayın, seyirci oyunu ekleyin, kazananı ve maçın konuşmacısını hemen açıklayın.", "Cumartesi: yarı finali kaybedenler 15:15’te üçüncülük maçını, kazananlar 15:30’da finali oynar. Süreler “Bir maçın akışı” tablosunda.", "Hazırlanacaklar: kura kâğıtları, jüri için kâğıt ve kalem, bir telefon kronometresi."]}, {"b": "Nasıl hazırlanırız", "t": "liste", "m": ["Önerme sabah 10:00’daki kitap saatinde duyurulur.", "Takımlar 12:30’daki serbest zamanda mentörüyle hazırlanır.", "Kim savunacak, kim karşı çıkacak maçın başında kurayla belli olur; iki tarafı da hazırlayın.", "Ortak kitap yok: herkes kendi okuduğu kitaptan en az bir alıntı ya da örnek getirir."]}, {"b": "İyi bir argüman üç soruya cevap verir", "t": "liste", "m": ["Ne düşünüyorsun?", "Neden böyle düşünüyorsun?", "Bunu hangi örnekle destekliyorsun?", "Örnek: “Disiplin yetenekten önemlidir. Çünkü yetenek başlangıçta avantaj sağlar ama düzenli çalışmayan gelişemez. Çok yetenekli olup antrenman yapmayan sporcu, düzenli çalışan daha az yetenekli sporcunun gerisinde kalır.”"]}, {"b": "Bir maçın akışı", "t": "tablo", "bas": ["", "Yarı final", "Üçüncülük", "Final"], "m": [["Taraf kurası", "1 dk", "1 dk", "1 dk"], ["Açılış", "2 + 2", "1 + 1", "3 + 3"], ["Serbest tartışma", "9 dk", "7 dk", "15 dk"], ["Kapanış", "2 + 2", "1 + 1", "2 + 2"], ["Jüri ve sonuç", "4 dk", "3 dk", "4 dk"], ["Toplam", "22 dk", "15 dk", "30 dk"]], "not": ["Açılış: takım neyi, neden savunduğunu anlatır.", "Serbest tartışma: takımlar sırayla konuşur, soru sorar, karşı tarafın iddiasına cevap verir; her konuşma en çok 1 dk.", "Kapanış: en güçlü gerekçeler özetlenir; o ana kadar konuşmamış biri yapar."]}, {"b": "Kurallar", "t": "liste", "m": ["Aynı kişi arka arkaya iki kez söz alamaz.", "İki günün sonunda herkes en az bir kez konuşmuş olmalı.", "Söz kesilmez; karşı taraf bitirince cevap verilir.", "Fikre itiraz edilir, kişiye değil.", "Oynamayan takımlar sessizce dinler; sonunda oy kullanır."]}, {"b": "Jüri", "t": "liste", "m": ["Jüri lise mentörleridir. O maçta takımı oynayan mentör puan vermez; puanı diğer iki mentör, birbirinden bağımsız verir.", "Jüri kendi katıldığı görüşü değil, görüşünü en iyi savunan takımı seçer.", "Oynamayan iki takım seyircidir ve maç sonunda el kaldırarak oy kullanır.", "Jüri her maçın sonunda “maçın konuşmacısı”nı da seçer."]}, {"b": "Puanlama", "t": "sure", "m": [["5 puan", "Kitaba dayanma: kendi okuduğundan alıntı ve örnek getirme"], ["5 puan", "Gerekçenin gücü: iddia açık mı, delili var mı"], ["5 puan", "Dinleme ve cevap: karşı tarafın söylediğine cevap verme"], ["5 puan", "Üslup ve adab: saygı, süreye uyma, takım çalışması"], ["+3", "Seyirci oyu: daha çok el kalkan takıma"], ["+2", "Takımın bütün üyeleri en az bir kez konuştuysa"], ["−1", "Söz kesme ya da süreyi aşma (her seferinde)"], ["−2", "Fikre değil kişiye yönelik söz"]]}, {"b": "Sonuç", "t": "liste", "m": ["Her jüri üyesi her takıma 20 üzerinden puan verir; iki jürinin toplamı 40. Seyirci oyu ve ek puanla en çok 45.", "Puanı yüksek olan kazanır. Eşitlikte “dinleme ve cevap” puanı yüksek olan kazanır; o da eşitse jüri ortak karar verir.", "Kazanan takım ve maçın konuşmacıları cumartesi 21:30’daki ödül töreninde anılır. Münazara çetele puanına yansımaz."]}]}, gruplar: ['E8', 'E10', 'E11'], liste: [
     { g: 'E8', ad: 'Örnek Öğrenci 1', cevap: 'e', konak: 'a', ulasim: 0, ucret: 1, kay: 'elle' },
     { g: 'E10', ad: 'Örnek Öğrenci 2', cevap: 'e', konak: 'g', ulasim: 1, ucret: 0, kay: 'veli' },
@@ -3217,7 +3223,8 @@
     // Rehber kendi çetelesinin yanında mentörlerininkini de görür (salt okunur; herkes kendi çetelesini girer). Sunucu mentöre yalnız kendini yollar.
     const digerB = s.liste.filter(function (o) { return o.y && o.rol !== 'org' && !(s.ben && o.ad === s.ben.ad); }).map(function (o) { return { g: o.g, ad: o.ad, gun: o.gun, kendi: true, salt: true, rol: o.rol, kur: o.kur }; });
     const kisiler = (s.ben ? [{ g: 'Mentör', ad: s.ben.ad, gun: s.ben.gun, kendi: true, kur: s.ben.kur }] : []).concat(digerB, gelen);
-    if (!gelen.length) ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz katılan öğrenci işaretlenmedi. Önce Katılım sekmesinden işaretleyin.' }));
+    if (s.mk) ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Her mentör kendi çetelesini gün sonunda girer.' }));
+    else if (!gelen.length) ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz katılan öğrenci işaretlenmedi. Önce Katılım sekmesinden işaretleyin.' }));
     else     ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Öğrencinin gün sonunda verdiği çeteleden girin. ' + gelen.filter(function (o) { return (o.gun || {})[kampGun]; }).length + '/' + gelen.length + ' girildi.' }));
     kisiler.forEach(function (o) {
       const anahtar = o.g + '|' + o.ad, kayit = (o.gun || {})[kampGun], acik = kampAcik === anahtar;
@@ -3366,7 +3373,7 @@
       kutu.appendChild(el('div', { sinif: 'kp-ps ' + kampTur(r[2]) + (su ? ' su' : '') }, [el('time', { metin: r[1] }), el('i', {}), yazi]));
     });
     ic.appendChild(kutu);
-    ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Program değişirse rehber “Kış Kampı 2026” tablosundaki “' + secP.sayfa + '” sayfasından günceller.' }));
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: 'Program değişirse rehber “' + (s.mk ? 'Mentör Kampı 2026' : 'Kış Kampı 2026') + '” tablosundaki “' + secP.sayfa + '” sayfasından günceller.' }));
   }
   let kampEkipSec = '', kampTaraf = '', kampOku = null;
   // ---------- Okunacaklar (16 Ara) ----------
@@ -3581,7 +3588,7 @@
   }
   function kampSiraCiz(ic, s) {
     const sira = s.sira || [];
-    ic.appendChild(el('p', { sinif: 'kp-tar', metin: s.ogrenci ? 'Kamp boyunca toplanan puan. Hediyeler kamp sonunda verilecek.' : 'Kamp boyunca toplanan puan. Katılan öğrenciler de kendi tarafının sıralamasını görür; hediyeler kamp sonunda verilecek.' }));
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: s.ogrenci || s.mk ? 'Kamp boyunca toplanan puan. Hediyeler kamp sonunda verilecek.' : 'Kamp boyunca toplanan puan. Katılan öğrenciler de kendi tarafının sıralamasını görür; hediyeler kamp sonunda verilecek.' }));
     if (!sira.length) { ic.appendChild(el('p', { sinif: 'not', metin: 'Henüz puan girilmedi.' })); return; }
     const altlar = sira.reduce(function (a, x) { if (a.indexOf(x.alt) < 0) a.push(x.alt); return a; }, []);   // bölüm sırası sunucudan gelir (Lise · Ortaokul · Mentörler ve rehberler)
     altlar.forEach(function (alt) {
@@ -3726,7 +3733,8 @@
       s.yer = s.bilgi.length && s.bilgi.every(function (b) { return b.yer === s.bilgi[0].yer; }) ? s.bilgi[0].yer : '';
     }
     const yer = s.yer === undefined ? 'Baymont by Wyndham, Red Deer' : s.yer;
-    ic.appendChild(el('p', { sinif: 'kp-tar', metin: (s.ogrenci && s.ogr ? s.ogr.ad + ' · ' : '') + '24–27 Aralık' + (yer ? ' · ' + yer : '') }));
+    ic.appendChild(el('p', { sinif: 'kp-tar', metin: (s.ogrenci && s.ogr ? s.ogr.ad + ' · ' : '') + (s.tarih || '24–27 Aralık') + (yer ? ' · ' + yer : '') }));
+    $('kampBaslik').textContent = s.baslik || 'Kış Kampı';
     if (taraflar.length > 1) {
       const tb = el('div', { sinif: 'g-sekme' });
       taraflar.forEach(function (t) {
@@ -3736,12 +3744,13 @@
       ic.appendChild(tb);
     }
     const bar = el('div', { sinif: 'g-sekme kp-sk', role: 'tablist' });
-    if (s.ogrenci && kampSekme === 'katilim') kampSekme = 'gunluk';
+    if ((s.ogrenci || s.mk) && kampSekme === 'katilim') kampSekme = 'gunluk';   // 29 Ara: mentör kampında katılım sekmesi yok (otel / ulaşım / ücret yok)
+    if (s.mk && !s.siraGor && kampSekme === 'sira') kampSekme = 'gunluk';   // mentörler birbirinin sırasını görmez (24 Ara kararı)
     const munGor = !!s.munazara && (typeof kampTaraf === 'undefined' || kampTaraf !== 'K');   // yalnız E Lise'yi görenler
     const vkGor = kampTaraf !== 'K' && (s.gruplar || []).some(function (g) { return String(g).charAt(0) === 'E'; });   // 23 Ara: oyun sekmesi, erkek tarafı
     if (kampSekme === 'vk' && !vkGor) kampSekme = s.ogrenci ? 'gunluk' : 'katilim';
     if (kampSekme === 'munazara' && !munGor) kampSekme = s.ogrenci ? 'gunluk' : 'katilim';
-    (s.ogrenci ? [] : [['katilim', 'Katılım']]).concat([['gunluk', s.ogrenci ? 'Çetelem' : 'Günlük'], ['sira', 'Sıralama'], ['program', 'Program'], ['bilgi', 'Bilgi']]).concat(munGor ? [['munazara', 'Münazara']] : []).concat(vkGor ? [['vk', 'Vampir-Köylü']] : []).forEach(function (x) {
+    (s.ogrenci || s.mk ? [] : [['katilim', 'Katılım']]).concat([['gunluk', s.ogrenci || s.mk ? 'Çetelem' : 'Günlük']]).concat(s.mk && !s.siraGor ? [] : [['sira', 'Sıralama']]).concat([['program', 'Program'], ['bilgi', 'Bilgi']]).concat(munGor ? [['munazara', 'Münazara']] : []).concat(vkGor ? [['vk', 'Vampir-Köylü']] : []).forEach(function (x) {
       const b = el('button', { type: 'button', sinif: kampSekme === x[0] ? 'secili' : '', metin: x[1] });
       b.addEventListener('click', function () { kampSekme = x[0]; kampAcik = ''; kampCiz(); }); bar.appendChild(b);
     });
